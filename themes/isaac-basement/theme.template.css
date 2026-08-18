@@ -1,0 +1,2614 @@
+/* Isaac Basement for DSH
+ * Work UI only. Settings, Agent presets, plugin/model management,
+ * Cordis/Aion panels, dialogs, menus and global tokens stay untouched.
+ */
+
+@font-face {
+  font-family: "Fusion Pixel Isaac";
+  src: url("__fusion_font__") format("woff2");
+  font-display: swap;
+}
+
+/* Shared work-area palette. These variables are scoped to app work surfaces. */
+.hHd-Xa_root,
+.wSkVaW_root {
+  --isaac-ink: #e7e4df;
+  --isaac-muted: #aaa39b;
+  --isaac-dim: #77716b;
+  --isaac-blood: #873125;
+  --isaac-blood-bright: #b94b38;
+  --isaac-gold: #c69a59;
+  --isaac-line: rgba(132, 82, 57, .48);
+  --isaac-panel: #171618;
+  --isaac-panel-soft: #201d1c;
+}
+
+/* ---------------- Ambient room stage ----------------
+ * Mature DSH skins own a backdrop and then place readable panes over it.
+ * The room is therefore a stage, never the text canvas itself. */
+body[data-dsh-isaac] {
+  --isaac-burning-room-image: url("__burning_room__");
+  color: var(--isaac-ink, #e7e4df);
+  background: #0c0705;
+}
+
+.isaacStage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #130a07;
+  background-image:
+    radial-gradient(ellipse at center, rgba(21, 13, 10, .12) 0%, rgba(10, 6, 5, .58) 68%, #080504 100%),
+    var(--isaac-burning-room-image);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: saturate(.86) contrast(1.06);
+}
+
+.isaacStage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .38), transparent 24%, transparent 76%, rgba(0, 0, 0, .38)),
+    linear-gradient(180deg, rgba(0, 0, 0, .18), transparent 24%, transparent 72%, rgba(0, 0, 0, .42));
+}
+
+.isaacStage::after {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  background:
+    radial-gradient(circle at 12% 48%, rgba(255, 104, 34, .3), transparent 10%),
+    radial-gradient(circle at 88% 48%, rgba(255, 104, 34, .26), transparent 10%);
+  opacity: .42;
+  animation: isaacFirelight 3.2s ease-in-out infinite alternate;
+}
+
+.isaacTorch {
+  position: fixed;
+  top: 46%;
+  z-index: 0;
+  width: 14px;
+  height: 28px;
+  opacity: .25;
+  border-radius: 55% 45% 60% 40%;
+  background: radial-gradient(circle at 50% 72%, #fff2a6 0 16%, #f59a34 18% 46%, #a62f1f 48% 68%, transparent 70%);
+  filter: drop-shadow(0 0 14px rgba(244, 91, 28, .8));
+  animation: isaacTorch 1.2s steps(3, end) infinite alternate;
+  pointer-events: none;
+}
+.isaacTorchLeft { left: 8.5%; }
+.isaacTorchRight { right: 8.5%; animation-delay: -.55s; }
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .isaacTorch { opacity: .9; }
+
+.isaacDoor {
+  position: fixed;
+  left: calc(50% + 140px);
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.isaacDoor {
+  top: -15px;
+  width: 142px;
+  height: 82px;
+  transform: translateX(-50%);
+  border: 11px solid #1b0d09;
+  border-bottom-width: 14px;
+  border-radius: 0 0 46px 46px;
+  background:
+    radial-gradient(ellipse at 50% 112%, #180906 0 38%, transparent 40%),
+    repeating-linear-gradient(90deg, #49271d 0 18px, #342018 18px 21px);
+  box-shadow: inset 0 -8px rgba(0, 0, 0, .42), 0 8px 0 #6d3b2b, 0 14px 24px rgba(0, 0, 0, .5);
+}
+.isaacDoor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 40px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #8c241b;
+  box-shadow: 0 5px 0 -2px #6a170f;
+}
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .isaacDoor { opacity: .88; }
+
+@keyframes isaacFirelight {
+  from { transform: scale(1); opacity: .34; }
+  to { transform: scale(1.025); opacity: .56; }
+}
+@keyframes isaacTorch {
+  from { transform: translateY(1px) rotate(-3deg) scale(.94, 1.03); }
+  to { transform: translateY(-2px) rotate(4deg) scale(1.08, .92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isaacStage::after,
+  .isaacTorch { animation: none; }
+}
+
+body[data-dsh-isaac] [id="root"] {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+body[data-dsh-isaac] [data-slot="root"] > div:has([data-slot="conversation"]) {
+  background: transparent;
+}
+body[data-dsh-isaac] [data-slot="root"] > div > div:has(> [data-slot="sidebar"]) {
+  background: rgba(18, 12, 10, .84);
+  border-right: 2px solid #24130d;
+  box-shadow: inset -1px 0 rgba(170, 88, 48, .24), 8px 0 30px rgba(0, 0, 0, .28);
+}
+body[data-dsh-isaac] [data-slot="root"] > div > div:has(> [data-slot="conversation"]) {
+  background: rgba(13, 13, 15, .925);
+  box-shadow: inset 0 0 0 1px rgba(139, 78, 49, .16);
+}
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) [data-slot="root"] > div > div:has(> [data-slot="conversation"]) {
+  background: rgba(12, 8, 7, .28);
+}
+body[data-dsh-isaac] .wSkVaW_root[data-phase="hero"] {
+  background: transparent;
+}
+
+/* ---------------- Sidebar: basement material kept behind the navigation ---------------- */
+.hHd-Xa_root {
+  color: var(--isaac-ink);
+  background-color: #181615;
+  background-image:
+    linear-gradient(rgba(24, 17, 14, .76), rgba(16, 11, 9, .86)),
+    url("__tile__");
+  background-repeat: repeat;
+  background-size: auto, 64px 64px;
+  box-shadow: inset -1px 0 #090504, inset -3px 0 rgba(156, 74, 41, .34);
+}
+
+.hHd-Xa_logoRow {
+  color: #e6e1da;
+  background: rgba(13, 13, 14, .74);
+  border-bottom: 1px solid rgba(122, 76, 52, .26);
+}
+
+.hHd-Xa_newSession {
+  position: relative;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  letter-spacing: .04em;
+  color: #eee9e2;
+  background:
+    repeating-linear-gradient(0deg, rgba(43, 20, 12, .16) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #6c4938, #493126 58%, #35241d);
+  border: 2px solid #1b0f0a;
+  outline: 1px solid #8e6047;
+  outline-offset: -3px;
+  box-shadow: inset 0 2px rgba(255, 225, 194, .13), inset 0 -3px rgba(0, 0, 0, .32), 0 3px 8px rgba(0, 0, 0, .34);
+}
+.hHd-Xa_newSession:hover {
+  color: #fff6e9;
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.hHd-Xa_newSession::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  background: url("__new_session__") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.hHd-Xa_newSession svg { display: none; }
+
+.qDHVXG_sectionLabel {
+  color: #e0bb78;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  font-size: 15px;
+  letter-spacing: .06em;
+  text-shadow: 0 2px #120906;
+  border-bottom: 1px solid rgba(174, 104, 61, .38);
+  box-shadow: 0 5px 8px -8px #000;
+}
+
+.qDHVXG_searchInput {
+  color: var(--isaac-ink);
+  background: rgba(17, 16, 16, .88);
+  border: 1px solid #49413d;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .4);
+}
+.qDHVXG_searchInput:focus { border-color: #8c624d; }
+.qDHVXG_searchInput::placeholder { color: #807973; }
+
+.YDXeBa_sessionRow {
+  color: #d4d0ca;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.YDXeBa_sessionRow:hover {
+  color: #f0ede8;
+  background: rgba(83, 72, 66, .34);
+  border-color: rgba(130, 95, 75, .3);
+}
+.YDXeBa_sessionRow.YDXeBa_selected {
+  color: #f7f2eb;
+  background:
+    radial-gradient(circle at 7% 55%, rgba(178, 56, 39, .34), transparent 18%),
+    linear-gradient(90deg, rgba(107, 40, 30, .72), rgba(45, 31, 27, .64));
+  border-color: rgba(156, 72, 54, .68);
+  box-shadow: inset 4px 0 #d4543f, inset 0 0 22px rgba(113, 25, 18, .34), 0 3px 8px rgba(0, 0, 0, .24);
+}
+.YDXeBa_projectRow {
+  color: #ddc9b2;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  letter-spacing: .025em;
+  text-shadow: 0 1px #000;
+}
+.YDXeBa_folder {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  background: url("__workspace_tree__") center / 22px 22px no-repeat;
+  image-rendering: pixelated;
+  filter: saturate(.82) drop-shadow(0 2px 1px rgba(0, 0, 0, .72));
+}
+.YDXeBa_folder > svg { visibility: hidden; }
+.YDXeBa_folderActive {
+  filter: saturate(1.12) brightness(1.18) drop-shadow(0 0 4px rgba(215, 133, 76, .42));
+}
+.hHd-Xa_footArea {
+  background: rgba(13, 13, 14, .72);
+  border-top: 1px solid rgba(123, 76, 52, .27);
+}
+.Nqubda_badge[data-cordis-badge] {
+  position: relative;
+  color: #ead9c3;
+}
+.Nqubda_badge[data-cordis-badge]::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translateY(-50%);
+  background: url("__cordis__") center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.Nqubda_badge[data-cordis-badge] > svg { visibility: hidden; }
+
+/* ---------------- Session frame: a dungeon lintel, not generic app chrome ---------------- */
+.wSkVaW_header {
+  color: var(--isaac-ink);
+  background-color: #141315;
+  background-image:
+    linear-gradient(180deg, rgba(15, 11, 10, .72), rgba(13, 12, 13, .94)),
+    url("__wall_top__");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 100%, 100% 64px;
+  border-bottom: 1px solid rgba(130, 77, 51, .42);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, .28);
+}
+.wSkVaW_header::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 7px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 0, #7e2119 0 3px, transparent 3.5px),
+    radial-gradient(circle at 52% 0, #9b2a1e 0 2px, transparent 2.5px),
+    radial-gradient(circle at 76% 0, #6d1b15 0 4px, transparent 4.5px);
+  opacity: .72;
+}
+.wSkVaW_crumb,
+.wSkVaW_crumbCurrent {
+  color: #eee5da;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  letter-spacing: .025em;
+  text-shadow: 0 2px 3px #000;
+}
+.wSkVaW_tab {
+  color: #99938d;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  letter-spacing: .04em;
+}
+.wSkVaW_tab:hover { color: #e0dcd7; }
+.wSkVaW_tab.wSkVaW_tabActive {
+  color: #d9ae6a;
+  border-bottom-color: var(--isaac-blood-bright);
+}
+.nL4_yW_sessionLogButton {
+  position: relative;
+  color: #cbc6c0;
+  background: rgba(29, 27, 27, .72);
+  border-color: rgba(104, 84, 73, .55);
+}
+.nL4_yW_sessionLogButton::after {
+  content: "";
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  background: url("__session_log__") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.nL4_yW_sessionLogButton svg { display: none; }
+
+/* ---------------- Conversation: one complete basement room ----------------
+ * The wall texture is the page-wide ground plane. Earlier versions only
+ * painted two 25px strips around the transcript, leaving a black void. */
+.wSkVaW_scrollBody[data-conversation-scroll],
+.Md3f7G_scroll {
+  color: var(--isaac-ink);
+}
+.wSkVaW_scrollBody[data-conversation-scroll] {
+  background-color: #130a07;
+  background-image:
+    linear-gradient(rgba(18, 10, 8, .3), rgba(18, 10, 8, .48)),
+    var(--isaac-burning-room-image);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, center;
+  background-size: cover, cover;
+  background-attachment: scroll;
+}
+.Md3f7G_scroll {
+  background: transparent;
+}
+.wSkVaW_composerSeat {
+  /* Keep the shared room visible beside the centered composer. A full-width
+   * seat gradient read as a brown sheet on both the hero and conversation. */
+  background: transparent !important;
+}
+.Md3f7G_column {
+  position: relative;
+  color: var(--isaac-ink);
+  filter: drop-shadow(-18px 0 18px rgba(0, 0, 0, .18)) drop-shadow(18px 0 18px rgba(0, 0, 0, .18));
+}
+
+.Md3f7G_flowItem { position: relative; }
+.Md3f7G_flowItem[data-chat-flow-kind="user"]::before,
+.Md3f7G_flowItem[data-chat-flow-kind="tool-call"]::before,
+.Md3f7G_flowItem[data-chat-flow-kind="context"]::before,
+.Md3f7G_flowItem[data-chat-flow-kind="assistant-step"]:not(:has(.QWLzlG_root, .o3BgMG_root, .CY-8Ka_root))::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: -39px;
+  z-index: 2;
+  width: 29px;
+  height: 29px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .85));
+}
+.Md3f7G_flowItem[data-chat-flow-kind="user"]::before {
+  left: auto;
+  right: -39px;
+  top: 9px;
+  background-image: url("__flow_user__");
+}
+.Md3f7G_flowItem[data-chat-flow-kind="tool-call"]::before { background-image: url("__flow_tool__"); }
+.Md3f7G_flowItem[data-chat-flow-kind="context"]::before { background-image: url("__flow_context__"); }
+.Md3f7G_flowItem[data-chat-flow-kind="assistant-step"]:not(:has(.QWLzlG_root, .o3BgMG_root, .CY-8Ka_root))::before {
+  background-image: url("__flow_answer__");
+}
+
+/* Keep assistant prose open; cards are reserved for semantic blocks. */
+.Sxvs8a_root {
+  color: var(--isaac-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.Sxvs8a_root a { color: #cfa665; }
+.Sxvs8a_root hr { border-color: rgba(128, 117, 108, .28); }
+
+.gdEzaW_bubble {
+  color: #eeeae5;
+  background:
+    repeating-linear-gradient(0deg, rgba(71, 36, 25, .14) 0 2px, transparent 2px 6px),
+    linear-gradient(145deg, #432c27, #2b211f);
+  border: 2px solid #1b0e0b;
+  outline: 1px solid #734a3b;
+  outline-offset: -4px;
+  border-radius: 5px 11px 3px 9px;
+  box-shadow: inset 0 1px rgba(255, 238, 220, .06), 5px 7px 0 rgba(0, 0, 0, .14), 0 4px 18px rgba(0, 0, 0, .25);
+}
+
+/* Semantic traces use accents, not a stack of brown boxes. */
+.QWLzlG_root[data-variant="think"] {
+  color: #aaa4a0;
+  background: linear-gradient(90deg, rgba(105, 45, 35, .12), transparent 72%);
+  border: 0;
+  border-left: 3px solid rgba(177, 61, 44, .78);
+  border-bottom: 1px dashed rgba(112, 66, 54, .28);
+  border-radius: 2px;
+}
+.QWLzlG_root[data-variant="think"] .QWLzlG_row { color: #aaa4a0; }
+.QWLzlG_root[data-variant="think"] .QWLzlG_leading { color: #b9503f; }
+.QWLzlG_root[data-variant="think"] .QWLzlG_leading > span:first-child {
+  width: 18px;
+  height: 18px;
+  background: url("__flow_think__") center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 1px #000);
+}
+.QWLzlG_root[data-variant="think"] .QWLzlG_leading > span:first-child svg { visibility: hidden; }
+
+.o3BgMG_root,
+.iWrAna_row {
+  color: #c5c0ba;
+  background:
+    linear-gradient(90deg, rgba(96, 50, 35, .16), transparent 52%),
+    #101012;
+  border: 2px solid #09090a;
+  outline: 1px solid rgba(106, 75, 60, .44);
+  outline-offset: -3px;
+  border-radius: 4px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .2);
+}
+.o3BgMG_title { color: #cba161; }
+.o3BgMG_summary { color: #aaa49e; }
+.o3BgMG_ioCard {
+  color: #d1cdc7;
+  background: #0c0d0f;
+  border: 1px solid #353438;
+  border-radius: 4px;
+}
+.o3BgMG_ioLabel { color: #b95a49; }
+.o3BgMG_ioText {
+  color: #cbc7c1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.CY-8Ka_root[data-variant="bash"] {
+  color: #b7d0b5;
+  background: #0d100e;
+  border: 3px solid #070907;
+  outline: 1px solid #465c49;
+  outline-offset: -4px;
+  border-left-color: #668168;
+  border-radius: 3px;
+}
+.CY-8Ka_root[data-variant="bash"] .CY-8Ka_title { color: #a9d49e; }
+.CY-8Ka_root[data-variant="bash"] .CY-8Ka_summary { color: #91ad8b; }
+.CY-8Ka_root { color: #c5c0ba; }
+
+.iWrAna_row,
+.pC0e7a_root,
+.FJxK0a_root { color: #bdb7b1; }
+
+.pC0e7a_root {
+  padding-left: 25px;
+  background:
+    url("__flow_context__") 4px center / 19px 19px no-repeat,
+    linear-gradient(90deg, rgba(52, 84, 112, .18), transparent 62%);
+  border-left: 2px solid rgba(82, 128, 164, .54);
+  image-rendering: pixelated;
+}
+
+.Md3f7G_column pre,
+.Sxvs8a_root pre {
+  color: #d3d9d1;
+  background: #0b0c0e;
+  border: 1px solid #343438;
+  border-left: 3px solid #5b514b;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 8px rgba(0, 0, 0, .48);
+}
+.Md3f7G_column :not(pre) > code,
+.Sxvs8a_root :not(pre) > code {
+  color: #e3d8c9;
+  background: rgba(67, 58, 54, .62);
+  border: 1px solid rgba(112, 95, 84, .42);
+  border-radius: 4px;
+}
+
+/* ---------------- Composer: a usable treasure-room workbench ---------------- */
+.uV2eYG_card[data-composer-card="true"] {
+  color: var(--isaac-ink);
+  background-color: #3f291f;
+  background-image:
+    radial-gradient(circle 3px at 11px 10px, #160d09 0 2px, #9a7258 2.5px 3px, transparent 3.5px),
+    radial-gradient(circle 3px at calc(100% - 11px) 10px, #160d09 0 2px, #9a7258 2.5px 3px, transparent 3.5px),
+    radial-gradient(circle 3px at 11px calc(100% - 10px), #160d09 0 2px, #9a7258 2.5px 3px, transparent 3.5px),
+    radial-gradient(circle 3px at calc(100% - 11px) calc(100% - 10px), #160d09 0 2px, #9a7258 2.5px 3px, transparent 3.5px),
+    repeating-linear-gradient(0deg, rgba(38, 18, 11, .22) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #533628, #35231c 62%, #281a15);
+  border: 3px solid #130a07;
+  outline: 1px solid #805039;
+  outline-offset: -4px;
+  border-radius: 7px;
+  box-shadow: inset 0 2px rgba(255, 220, 181, .1), inset 0 -4px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .48);
+}
+.uV2eYG_primary {
+  color: #f1d7a8;
+  background:
+    radial-gradient(circle at 50% 42%, #8f5f3e, #3d251c 68%),
+    #3d251c;
+  border: 3px solid #160b08;
+  outline: 1px solid #9c6c48;
+  outline-offset: -4px;
+  box-shadow: 0 4px 0 #160b08, inset 0 2px rgba(255, 230, 190, .12);
+}
+.uV2eYG_primary:hover:not(:disabled) {
+  filter: brightness(1.18);
+  transform: translateY(-1px);
+}
+.uV2eYG_input,
+.uV2eYG_mirror,
+.uV2eYG_backdrop {
+  color: #ece8e3;
+  caret-color: #cf9e59;
+}
+.uV2eYG_input::placeholder { color: #b69b88; }
+.uV2eYG_tools,
+.uV2eYG_add,
+.Sh0Q9G_trigger,
+._7KE1Ra_trigger { color: #c4b7a8; }
+
+.FJxK0a_root {
+  color: #9f9287;
+  background: rgba(10, 8, 8, .78);
+  border-top: 1px solid rgba(139, 83, 52, .32);
+  font-family: "Fusion Pixel Isaac", ui-monospace, monospace;
+  letter-spacing: .01em;
+}
+
+/* ---------------- Details drawer ---------------- */
+.ydkMvW_root {
+  color: #dedad4;
+  background:
+    linear-gradient(rgba(18, 15, 15, .9), rgba(18, 15, 15, .94)),
+    url("__wall_panel__") top center / 100% auto repeat-y;
+  border-left: 4px solid #20110d;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, .28);
+}
+.ydkMvW_header {
+  background:
+    linear-gradient(rgba(22, 15, 13, .72), rgba(22, 15, 13, .88)),
+    url("__wall_top__") center / cover;
+  border-bottom: 2px solid #4d2c20;
+}
+.ydkMvW_title {
+  color: #cba060;
+}
+.ydkMvW_body { background: #171619; }
+.ydkMvW_empty { color: #817b76; }
+
+/* ---------------- New session: recognizable burning-basement room ---------------- */
+.wSkVaW_root[data-phase="hero"] .wSkVaW_scrollBody {
+  color: #eeeae5;
+  background: transparent;
+}
+.pXSMma_root,
+.pXSMma_headline {
+  color: #f0ece7;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  letter-spacing: .035em;
+  text-shadow: 0 2px 8px #000;
+}
+.pXSMma_workspace {
+  position: relative;
+  color: #e3ddd5;
+  background: rgba(30, 28, 28, .9);
+  border: 1px solid #655044;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .32);
+}
+.wSkVaW_heroGlow { opacity: .24; }
+.wSkVaW_heroGlow ellipse { fill: #87372a; fill-opacity: .12; }
+
+/* ---------------- Pixel item replacements without changing geometry ---------------- */
+.hHd-Xa_toggle,
+.qDHVXG_searchButton,
+button[aria-label="视图选项"],
+button[aria-label="添加工作区"],
+.uV2eYG_add,
+.VOzbGW_trigger,
+.pXSMma_workspace {
+  position: relative;
+}
+
+/* Composite icon language: the Isaac pickup is always the main silhouette;
+ * the original DSH glyph remains as a small, fixed function badge. */
+.hHd-Xa_toggle,
+.qDHVXG_searchButton,
+button[aria-label="视图选项"],
+button[aria-label="添加工作区"],
+.uV2eYG_add {
+  overflow: visible;
+  color: #f0e8dc;
+  background: radial-gradient(circle at 48% 42%, #55372a, #241713 72%);
+  border: 1px solid #100806;
+  outline: 1px solid rgba(139, 89, 62, .72);
+  outline-offset: -2px;
+  border-radius: 4px;
+  box-shadow: inset 0 1px rgba(255, 229, 195, .1), 0 2px 4px rgba(0, 0, 0, .36);
+}
+.hHd-Xa_toggle::before,
+.qDHVXG_searchButton::before,
+button[aria-label="视图选项"]::before,
+button[aria-label="添加工作区"]::before,
+.uV2eYG_add::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 2;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 24px 24px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .8));
+  transform: none;
+  transition: transform 130ms cubic-bezier(.2, .9, .3, 1.35), filter 100ms ease;
+}
+.hHd-Xa_toggle::before { background-image: url("__collapse__"); }
+.qDHVXG_searchButton::before { background-image: url("__search__"); }
+button[aria-label="视图选项"]::before { background-image: url("__view__"); }
+button[aria-label="添加工作区"]::before { background-image: url("__add_workspace__"); }
+.uV2eYG_add::before { background-image: url("__command__"); }
+
+.hHd-Xa_toggle:hover::before,
+.qDHVXG_searchButton:hover::before,
+button[aria-label="视图选项"]:hover::before,
+button[aria-label="添加工作区"]:hover::before,
+.uV2eYG_add:hover::before,
+.hHd-Xa_toggle:focus-visible::before,
+.qDHVXG_searchButton:focus-visible::before,
+button[aria-label="视图选项"]:focus-visible::before,
+button[aria-label="添加工作区"]:focus-visible::before,
+.uV2eYG_add:focus-visible::before {
+  transform: translateY(-2px) scale(1.12);
+  filter: brightness(1.22) drop-shadow(0 3px 2px rgba(0, 0, 0, .8));
+}
+
+.hHd-Xa_toggle > svg,
+.qDHVXG_searchButton > svg,
+button[aria-label="视图选项"] > svg,
+button[aria-label="添加工作区"] > svg,
+.uV2eYG_add > svg {
+  position: absolute;
+  z-index: 3;
+  right: -2px;
+  bottom: -2px;
+  width: 7px !important;
+  height: 7px !important;
+  box-sizing: content-box;
+  padding: 1px;
+  color: #fff7e9;
+  background: #161012;
+  border: 1px solid #9a7256;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px #000;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.VOzbGW_trigger::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  background: url("__settings__") center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.VOzbGW_trigger [data-slot="settings.trigger"] > svg { visibility: hidden; }
+
+.pXSMma_workspace::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  background: url("__workspace__") center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.pXSMma_workspace > svg:first-of-type { visibility: hidden; }
+
+button[aria-label*="Read Only"] .Sh0Q9G_triggerIcon,
+button[aria-label*="Workspace Write"] .Sh0Q9G_triggerIcon,
+button[aria-label*="Full access"] .Sh0Q9G_triggerIcon {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 22px 22px;
+  image-rendering: pixelated;
+}
+button[aria-label*="Read Only"] .Sh0Q9G_triggerIcon { background-image: url("__read_only__"); }
+button[aria-label*="Workspace Write"] .Sh0Q9G_triggerIcon { background-image: url("__write__"); }
+button[aria-label*="Full access"] .Sh0Q9G_triggerIcon { background-image: url("__full__"); }
+button[aria-label*="Read Only"] .Sh0Q9G_triggerIcon svg,
+button[aria-label*="Workspace Write"] .Sh0Q9G_triggerIcon svg,
+button[aria-label*="Full access"] .Sh0Q9G_triggerIcon svg { visibility: hidden; }
+
+/* Agent mode is part of the task composer, not Agent-preset management.  Give
+ * the selector and its own menu an explicit item vocabulary while leaving all
+ * Settings/management dialogs untouched. */
+.cubgiG_seat[data-isaac-agent-mode] {
+  position: relative;
+  padding-left: 34px;
+  min-height: 34px;
+  border: 1px solid rgba(125, 83, 61, .64);
+  background: linear-gradient(180deg, rgba(64, 39, 30, .8), rgba(25, 18, 17, .9));
+  box-shadow: inset 0 1px rgba(255, 229, 195, .08), 0 2px 7px rgba(0, 0, 0, .3);
+}
+.cubgiG_seat[data-isaac-agent-mode] > .cubgiG_seatIcon { display: none; }
+.cubgiG_seat[data-isaac-agent-mode]::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  background: url("__mode_generic__") center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 1px #000);
+  pointer-events: none;
+}
+.cubgiG_seat[data-isaac-agent-mode="standard"]::before { background-image: url("__mode_standard__"); }
+.cubgiG_seat[data-isaac-agent-mode="ptc"]::before { background-image: url("__mode_ptc__"); }
+.cubgiG_seat[data-isaac-agent-mode="minimal"]::before { background-image: url("__mode_minimal__"); }
+.cubgiG_seat[data-isaac-agent-mode="creative"]::before { background-image: url("__mode_creative__"); }
+
+div[role="menu"]:has(button[data-isaac-mode]),
+div[role="menu"]:has(button[data-isaac-access]) {
+  border: 1px solid #75503e;
+  background:
+    linear-gradient(rgba(24, 15, 12, .93), rgba(16, 13, 13, .97)),
+    url("__wall_panel__") center / 320px auto;
+  box-shadow: inset 0 0 0 2px rgba(10, 5, 4, .72), 0 12px 28px rgba(0, 0, 0, .58);
+}
+button[data-isaac-mode] .cubgiG_item {
+  position: relative;
+  min-height: 48px;
+  padding-left: 38px;
+}
+button[data-isaac-mode] .cubgiG_item::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translateY(-50%);
+  background: url("__mode_generic__") center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 1px #000);
+}
+button[data-isaac-mode="standard"] .cubgiG_item::before { background-image: url("__mode_standard__"); }
+button[data-isaac-mode="ptc"] .cubgiG_item::before { background-image: url("__mode_ptc__"); }
+button[data-isaac-mode="minimal"] .cubgiG_item::before { background-image: url("__mode_minimal__"); }
+button[data-isaac-mode="creative"] .cubgiG_item::before { background-image: url("__mode_creative__"); }
+button[data-isaac-mode] .cubgiG_itemName {
+  color: #f1ddc3;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  letter-spacing: .035em;
+}
+button[data-isaac-mode] .cubgiG_itemDesc { color: #a99a91; }
+
+button[data-isaac-access] > span[class*="_itemIcon_"] {
+  width: 25px;
+  height: 25px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 1px #000);
+}
+button[data-isaac-access] > span[class*="_itemIcon_"] > svg { visibility: hidden; }
+button[data-isaac-access="read"] > span[class*="_itemIcon_"] { background-image: url("__read_only__"); }
+button[data-isaac-access="write"] > span[class*="_itemIcon_"] { background-image: url("__write__"); }
+button[data-isaac-access="full"] > span[class*="_itemIcon_"] { background-image: url("__full__"); }
+
+/* ---------------- Scoped dungeon scrollbars ---------------- */
+.wSkVaW_scrollBody,
+.Md3f7G_scroll,
+.uV2eYG_scroll,
+.ydkMvW_body,
+.qDHVXG_listArea,
+.qDHVXG_treeBody {
+  scrollbar-width: thin;
+  scrollbar-color: #60443a rgba(16, 15, 16, .55);
+}
+.wSkVaW_scrollBody::-webkit-scrollbar,
+.Md3f7G_scroll::-webkit-scrollbar,
+.uV2eYG_scroll::-webkit-scrollbar,
+.ydkMvW_body::-webkit-scrollbar,
+.qDHVXG_listArea::-webkit-scrollbar,
+.qDHVXG_treeBody::-webkit-scrollbar { width: 9px; height: 9px; }
+.wSkVaW_scrollBody::-webkit-scrollbar-track,
+.Md3f7G_scroll::-webkit-scrollbar-track,
+.uV2eYG_scroll::-webkit-scrollbar-track,
+.ydkMvW_body::-webkit-scrollbar-track,
+.qDHVXG_listArea::-webkit-scrollbar-track,
+.qDHVXG_treeBody::-webkit-scrollbar-track { background: rgba(13, 8, 6, .6); }
+.wSkVaW_scrollBody::-webkit-scrollbar-thumb,
+.Md3f7G_scroll::-webkit-scrollbar-thumb,
+.uV2eYG_scroll::-webkit-scrollbar-thumb,
+.ydkMvW_body::-webkit-scrollbar-thumb,
+.qDHVXG_listArea::-webkit-scrollbar-thumb,
+.qDHVXG_treeBody::-webkit-scrollbar-thumb {
+  background: #60443a;
+  border: 2px solid #171518;
+  border-radius: 5px;
+}
+.wSkVaW_scrollBody::-webkit-scrollbar-thumb:hover,
+.Md3f7G_scroll::-webkit-scrollbar-thumb:hover,
+.uV2eYG_scroll::-webkit-scrollbar-thumb:hover,
+.ydkMvW_body::-webkit-scrollbar-thumb:hover,
+.qDHVXG_listArea::-webkit-scrollbar-thumb:hover,
+.qDHVXG_treeBody::-webkit-scrollbar-thumb:hover { background: #805347; }
+
+/* ========================================================================== */
+/* v8 — Isaac object grammar                                                   */
+/*                                                                            */
+/* Isaac does not use one universal "dark card".  Notes are torn paper,       */
+/* actions happen at doors/pedestals, system traces are room fixtures, and     */
+/* danger is communicated with blood.  These overrides deliberately give      */
+/* each work-surface family a different physical identity.                     */
+/* ========================================================================== */
+
+/* Replace the CSS approximations on the empty-room stage with actual sprites. */
+.isaacDoor {
+  top: -7px;
+  width: 192px;
+  height: 96px;
+  border: 0;
+  border-radius: 0;
+  background: url("__official_burning_lintel__") center top / 192px 96px no-repeat;
+  box-shadow: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 12px 9px rgba(0, 0, 0, .72));
+}
+.isaacDoor::after { display: none; }
+/* Sidebar: start a run from a torn save-sheet, not a rounded wood button. */
+.hHd-Xa_newSession {
+  color: #34251f;
+  text-shadow: 0 1px rgba(255, 255, 255, .22);
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  box-shadow: 0 5px 7px rgba(0, 0, 0, .42);
+  transform: rotate(-.12deg);
+}
+.hHd-Xa_newSession:hover {
+  color: #211714;
+  filter: brightness(1.06) saturate(.92);
+  transform: translateY(-1px) rotate(.18deg);
+}
+.qDHVXG_searchInput {
+  background:
+    radial-gradient(ellipse at 50% 130%, rgba(91, 48, 35, .34), transparent 58%),
+    #0d0b0c;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(5px 0, calc(100% - 9px) 0, 100% 5px, calc(100% - 3px) 100%, 7px 100%, 0 calc(100% - 6px));
+  box-shadow: inset 0 0 0 2px #41342e, inset 0 0 12px #000;
+}
+.YDXeBa_sessionRow {
+  border-radius: 0;
+  clip-path: polygon(4px 0, calc(100% - 3px) 0, 100% 5px, calc(100% - 4px) 100%, 0 100%);
+}
+.YDXeBa_sessionRow.YDXeBa_selected {
+  border-color: transparent;
+  background:
+    radial-gradient(ellipse at 9% 50%, rgba(193, 58, 39, .62), transparent 24%),
+    linear-gradient(90deg, rgba(127, 37, 26, .82), rgba(70, 29, 24, .62) 58%, transparent 100%);
+  box-shadow: inset 5px 0 #e05d45, inset 0 -2px rgba(62, 13, 10, .62);
+}
+
+/* Session log is a small paper tag pinned to the dungeon lintel. */
+.nL4_yW_sessionLogButton {
+  color: #392b24;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, .4);
+  transform: rotate(.3deg);
+}
+
+/* User prompt = Dad's note.  It is intentionally the only large pale surface. */
+.gdEzaW_bubble {
+  color: #33251f;
+  padding: 22px 34px;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: 5px 8px 11px rgba(0, 0, 0, .28);
+  text-shadow: 0 1px rgba(255, 255, 255, .16);
+  transform: rotate(.08deg);
+}
+.gdEzaW_bubble a,
+.gdEzaW_bubble code { color: #5e201a; }
+
+/* Assistant prose remains open, like HUD text over a room. */
+.Sxvs8a_root h1,
+.Sxvs8a_root h2,
+.Sxvs8a_root h3 {
+  color: #dcc49d;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  letter-spacing: .035em;
+  text-shadow: 0 2px 1px #000;
+}
+.Sxvs8a_root blockquote {
+  color: #3a2b24;
+  padding: 18px 28px;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: 3px 5px 8px rgba(0, 0, 0, .24);
+}
+.Sxvs8a_root table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  background: #0e0c0d;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #4a352c, 0 5px 12px rgba(0, 0, 0, .28);
+  clip-path: polygon(7px 0, calc(100% - 5px) 0, 100% 6px, calc(100% - 3px) 100%, 5px 100%, 0 calc(100% - 7px));
+}
+
+/* Thinking = a blood trail on the wall, not a card. */
+.QWLzlG_root[data-variant="think"] {
+  position: relative;
+  background:
+    radial-gradient(circle at 2px 12px, rgba(163, 42, 31, .55) 0 2px, transparent 3px),
+    linear-gradient(90deg, rgba(104, 23, 19, .24), transparent 66%);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 2px, 94% 0, 100% 5px, 97% 100%, 5px calc(100% - 2px));
+  box-shadow: inset 3px 0 #a3382b, inset 0 -1px rgba(147, 50, 39, .34);
+}
+.QWLzlG_root[data-variant="think"]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  bottom: -7px;
+  width: 5px;
+  height: 9px;
+  background: #6f1f18;
+  clip-path: polygon(20% 0, 100% 0, 62% 100%, 0 68%);
+  opacity: .72;
+}
+
+/* Generic tool execution = a stone fixture with real basement rocks at its
+ * corners.  The stepped silhouette is deliberately unlike notes and menus. */
+.o3BgMG_root,
+.iWrAna_row {
+  position: relative;
+  color: #cbc5bc;
+  background:
+    linear-gradient(135deg, rgba(92, 53, 39, .18), transparent 48%),
+    linear-gradient(#171416, #0d0c0e);
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  clip-path: polygon(8px 0, calc(100% - 6px) 0, 100% 7px, calc(100% - 3px) 100%, 7px 100%, 0 calc(100% - 8px));
+  box-shadow: inset 0 0 0 2px #4a3329, inset 0 0 0 5px #151011, 0 5px 0 rgba(0, 0, 0, .24);
+}
+.o3BgMG_root::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: -5px;
+  background-image:
+    url("__official_rock_1__"), url("__official_rock_2__"),
+    url("__official_rock_2__"), url("__official_rock_1__");
+  background-position: left top, right top, left bottom, right bottom;
+  background-repeat: no-repeat;
+  background-size: 25px 25px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: .88;
+}
+.o3BgMG_title { color: #d5ae70; }
+.o3BgMG_ioCard {
+  background: #09090a;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px #333033;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 3px) 100%, 0 calc(100% - 4px));
+}
+
+/* Bash = the crawlspace/trapdoor family. */
+.CY-8Ka_root[data-variant="bash"] {
+  position: relative;
+  min-height: 54px;
+  padding-left: 49px;
+  color: #b8d0c0;
+  background: radial-gradient(ellipse at 30% 120%, #172c2c, transparent 46%), #080b0c;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #314a4b, inset 0 0 0 6px #0a1011, 0 6px 10px rgba(0, 0, 0, .34);
+  clip-path: polygon(7px 0, calc(100% - 8px) 0, 100% 8px, calc(100% - 4px) 100%, 5px 100%, 0 calc(100% - 7px));
+}
+.CY-8Ka_root[data-variant="bash"]::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  transform: translateY(-50%);
+  background: url("__official_trapdoor__") center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 2px #000);
+}
+
+/* Context injection = a map scrap. */
+.pC0e7a_root {
+  color: #392b24;
+  padding: 12px 28px 12px 40px;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-image: none;
+  border-radius: 0;
+  box-shadow: 3px 5px 8px rgba(0, 0, 0, .22);
+}
+.pC0e7a_root::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translateY(-50%);
+  background: url("__flow_context__") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.pC0e7a_root [class*="_title_"],
+.pC0e7a_root .pC0e7a_source,
+.pC0e7a_root .pC0e7a_sep {
+  color: #3b2a23;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+}
+
+/* Code = carved chest/crawlspace slab, with hard pixel cuts instead of radius. */
+.Md3f7G_column pre,
+.Sxvs8a_root pre {
+  background:
+    repeating-linear-gradient(0deg, rgba(73, 57, 49, .09) 0 2px, transparent 2px 6px),
+    #08090b;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #373336, inset 0 0 0 6px #0c0b0d, 0 6px 10px rgba(0, 0, 0, .3);
+  clip-path: polygon(7px 0, calc(100% - 4px) 0, 100% 7px, calc(100% - 5px) 100%, 4px 100%, 0 calc(100% - 8px));
+}
+.Md3f7G_column :not(pre) > code,
+.Sxvs8a_root :not(pre) > code {
+  border-radius: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 1px #6d5548;
+  clip-path: polygon(2px 0, 100% 0, calc(100% - 2px) 100%, 0 calc(100% - 2px));
+}
+
+/* Composer = treasure-room threshold.  The original golden lintel is attached
+ * to the top edge; the editable surface itself becomes the dark room beyond. */
+.uV2eYG_card[data-composer-card="true"] {
+  position: relative;
+  overflow: visible;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(190, 132, 47, .16), transparent 34%),
+    repeating-linear-gradient(0deg, rgba(77, 48, 36, .12) 0 2px, transparent 2px 7px),
+    linear-gradient(#261a17, #110d0d);
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #6d4933, inset 0 0 0 7px #160d0b, 0 12px 28px rgba(0, 0, 0, .5);
+  clip-path: none;
+}
+.uV2eYG_card[data-composer-card="true"]::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: -29px;
+  width: 72px;
+  height: 36px;
+  transform: translateX(-50%);
+  background: url("__official_treasure_lintel__") center / 72px 36px no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .7));
+  pointer-events: none;
+}
+.uV2eYG_primary {
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: radial-gradient(circle, #8e622d 0 22%, #4a311f 24% 56%, #17100e 58%);
+  box-shadow: inset 0 0 0 3px #a2733c, inset 0 0 0 6px #21130e, 0 4px 0 #0c0706;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, calc(100% - 3px) 100%, 4px 100%, 0 calc(100% - 5px));
+}
+
+/* Work-area selectors are small artifacts, not generic pills. */
+.pXSMma_workspace {
+  color: #382a24;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .32);
+  transform: rotate(-.15deg);
+}
+.cubgiG_seat[data-isaac-agent-mode],
+.Sh0Q9G_trigger {
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(#2a1b18, #100c0c);
+  box-shadow: inset 0 0 0 2px #664734, inset 0 0 0 5px #160d0c, 0 4px 8px rgba(0, 0, 0, .3);
+  clip-path: polygon(5px 0, calc(100% - 6px) 0, 100% 5px, calc(100% - 3px) 100%, 6px 100%, 0 calc(100% - 5px));
+}
+div[role="menu"]:has(button[data-isaac-mode]),
+div[role="menu"]:has(button[data-isaac-access]) {
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(8px 0, calc(100% - 6px) 0, 100% 8px, calc(100% - 3px) 100%, 7px 100%, 0 calc(100% - 8px));
+  box-shadow: inset 0 0 0 3px #684735, inset 0 0 0 7px #110a09, 0 15px 30px rgba(0, 0, 0, .62);
+}
+div[role="menu"]:has(button[data-isaac-mode]) button[role="menuitem"],
+div[role="menu"]:has(button[data-isaac-access]) button[role="menuitem"] {
+  border-radius: 0;
+}
+button[data-isaac-mode][class*="_selected_"],
+button[data-isaac-access][class*="_selected_"] {
+  background:
+    radial-gradient(ellipse at 16% 50%, rgba(204, 153, 65, .22), transparent 27%),
+    linear-gradient(90deg, rgba(100, 52, 33, .44), transparent 72%);
+  box-shadow: inset 4px 0 #b57b3d;
+}
+
+/* Details is the room map wall: parchment header over a dark stone body. */
+.ydkMvW_header {
+  color: #392a23;
+  margin: 7px 8px 3px;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 4px 7px rgba(0, 0, 0, .3);
+}
+.ydkMvW_title { color: #4b2e22; }
+.ydkMvW_body {
+  background:
+    linear-gradient(rgba(16, 14, 15, .94), rgba(16, 14, 15, .97)),
+    url("__wall_panel__") top center / 100% auto repeat-y;
+}
+
+/* ========================================================================== */
+/* v9 — composition polish                                                    */
+/*                                                                            */
+/* Keep v8's object grammar, but make the room read as one authored scene:    */
+/* complete door silhouettes, symmetric practical lighting, integer-ish      */
+/* sprite scales, quieter fixtures and a clearer information hierarchy.       */
+/* ========================================================================== */
+
+/* Room composition: show complete entrances instead of floating lintels. */
+.isaacStage {
+  filter: saturate(.94) contrast(1.09) brightness(.94);
+}
+.isaacStage::before {
+  background:
+    radial-gradient(ellipse at calc(50% + 140px) 48%, transparent 0 29%, rgba(0, 0, 0, .2) 67%, rgba(0, 0, 0, .53) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, .48), transparent 24%, transparent 78%, rgba(0, 0, 0, .43)),
+    linear-gradient(180deg, rgba(0, 0, 0, .22), transparent 24%, transparent 70%, rgba(0, 0, 0, .5));
+}
+.isaacStage::after {
+  background:
+    radial-gradient(circle at calc(50% - 380px) 49%, rgba(255, 105, 34, .34), transparent 9%),
+    radial-gradient(circle at calc(50% + 660px) 49%, rgba(255, 105, 34, .31), transparent 9%);
+  opacity: .48;
+}
+.isaacTorch {
+  top: 46.5%;
+  width: 18px;
+  height: 36px;
+  opacity: .2;
+  filter: drop-shadow(0 0 18px rgba(244, 91, 28, .9));
+}
+.isaacTorchLeft {
+  left: calc(50% + 140px - min(34vw, 520px));
+}
+.isaacTorchRight {
+  right: auto;
+  left: calc(50% + 140px + min(34vw, 520px));
+}
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .isaacTorch {
+  opacity: .82;
+}
+.isaacDoor {
+  top: -8px;
+  width: 176px;
+  height: 88px;
+  background: url("__official_burning_lintel__") center top / 176px 88px no-repeat;
+  filter: drop-shadow(0 13px 10px rgba(0, 0, 0, .72));
+}
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .isaacDoor { opacity: .82; }
+
+/* Hero: stronger title hierarchy without adding another generic container. */
+.wSkVaW_composerHero {
+  isolation: isolate;
+}
+.wSkVaW_composerHero .pXSMma_headline {
+  position: relative;
+  min-height: 38px;
+  align-items: center;
+  color: #f2e6d2;
+  text-shadow: 0 3px 2px #160b08, 0 0 14px rgba(0, 0, 0, .95);
+}
+.wSkVaW_composerHero .pXSMma_headline::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 248px;
+  height: 4px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #692119 12% 88%, transparent);
+  clip-path: polygon(0 25%, 18% 0, 47% 32%, 76% 6%, 100% 40%, 83% 100%, 49% 68%, 13% 92%);
+  opacity: .82;
+}
+.wSkVaW_composerHero .pXSMma_headlineText {
+  font-size: 29px;
+  letter-spacing: .075em;
+}
+.wSkVaW_composerHero .pXSMma_fish {
+  color: #f0dfc6;
+  filter: drop-shadow(0 3px 2px #140907);
+}
+.wSkVaW_composerHero .pXSMma_previewBadge {
+  color: #e8d3b0;
+  padding: 3px 9px;
+  background: linear-gradient(#633126, #361b17);
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #8c5940, 0 3px 4px rgba(0, 0, 0, .42);
+  clip-path: polygon(4px 0, 100% 2px, calc(100% - 3px) 100%, 0 calc(100% - 2px));
+}
+.wSkVaW_composerHero .wSkVaW_heroWorkspaceRow {
+  margin-top: 7px;
+}
+.wSkVaW_composerHero .pXSMma_workspace {
+  min-height: 31px;
+  padding-left: 34px;
+  padding-right: 12px;
+  filter: sepia(.07) contrast(1.03);
+}
+
+/* Treasure-room composer: use the full golden doorway, not a crown-shaped
+ * fragment. The posts descend into the dark editable room. */
+.uV2eYG_card[data-composer-card="true"] {
+  box-shadow:
+    inset 0 0 0 3px #76503a,
+    inset 0 0 0 7px #160d0b,
+    inset 0 16px 28px rgba(202, 139, 56, .055),
+    0 13px 30px rgba(0, 0, 0, .54);
+}
+.uV2eYG_card[data-composer-card="true"]::before {
+  display: none;
+  top: -43px;
+  width: 104px;
+  height: 52px;
+  background: url("__official_treasure_lintel__") center top / 104px 52px no-repeat;
+  filter: drop-shadow(0 5px 3px rgba(0, 0, 0, .76));
+}
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .uV2eYG_card[data-composer-card="true"]::before {
+  display: block;
+}
+.uV2eYG_input::placeholder {
+  color: #bba38e;
+  opacity: .9;
+}
+
+/* Menu legibility: original pickups should read at a glance, descriptions
+ * should remain secondary without becoming muddy. */
+.cubgiG_seat[data-isaac-agent-mode] {
+  min-height: 36px;
+  padding-left: 39px;
+}
+.cubgiG_seat[data-isaac-agent-mode]::before {
+  left: 7px;
+  width: 29px;
+  height: 29px;
+}
+div[role="menu"]:has(button[data-isaac-mode]) {
+  min-width: 430px;
+  background:
+    linear-gradient(rgba(24, 15, 12, .91), rgba(13, 11, 12, .97)),
+    url("__wall_panel__") center / 360px auto;
+}
+button[data-isaac-mode] .cubgiG_item {
+  min-height: 58px;
+  padding: 8px 12px 8px 50px;
+}
+button[data-isaac-mode] .cubgiG_item::before {
+  left: 9px;
+  width: 34px;
+  height: 34px;
+}
+button[data-isaac-mode] .cubgiG_itemName {
+  color: #f4dfc0;
+  line-height: 1.24;
+  text-shadow: 0 2px 1px #120907;
+}
+button[data-isaac-mode] .cubgiG_itemDesc {
+  color: #c0ada0;
+  margin-top: 3px;
+  line-height: 1.34;
+}
+button[data-isaac-mode][class*="_selected_"] {
+  box-shadow: inset 5px 0 #c78b43, inset 0 1px rgba(209, 146, 70, .24), inset 0 -1px rgba(78, 33, 22, .7);
+}
+button[data-isaac-access] > span[class*="_itemIcon_"] {
+  width: 30px;
+  height: 30px;
+}
+
+/* Quieter repeated fixtures improve long-session rhythm. */
+.o3BgMG_root::after {
+  inset: -3px;
+  background-image: url("__official_rock_1__"), url("__official_rock_2__");
+  background-position: left center, right center;
+  background-size: 22px 22px;
+  opacity: .74;
+}
+.CY-8Ka_root[data-variant="bash"]::before {
+  left: 7px;
+  width: 40px;
+  height: 40px;
+}
+.CY-8Ka_root[data-variant="bash"] {
+  padding-left: 52px;
+  box-shadow: inset 0 0 0 2px #405a5b, inset 0 0 0 6px #091011, 0 6px 10px rgba(0, 0, 0, .34);
+}
+.QWLzlG_root[data-variant="think"] {
+  color: #b9aaa4;
+  box-shadow: inset 3px 0 #96382c, inset 0 -1px rgba(147, 50, 39, .25);
+}
+
+/* Remaining work-area controls receive object semantics as well. */
+button[data-isaac-load-earlier] {
+  min-width: 86px;
+  min-height: 29px;
+  padding: 5px 17px 6px;
+  color: #3b2a23;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 4px 7px rgba(0, 0, 0, .34);
+  text-shadow: 0 1px rgba(255, 255, 255, .16);
+  transform: rotate(-.3deg);
+}
+button[data-isaac-load-earlier]:hover {
+  color: #221713;
+  filter: brightness(1.05);
+  transform: translateY(-1px) rotate(.15deg);
+}
+.Md3f7G_toBottom {
+  width: 42px;
+  height: 42px;
+  color: transparent;
+  background: url("__official_trapdoor__") center / contain no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, .68));
+  image-rendering: pixelated;
+}
+.Md3f7G_toBottom:hover {
+  background-color: transparent;
+  filter: brightness(1.12) drop-shadow(0 6px 4px rgba(0, 0, 0, .72));
+  transform: translateY(1px);
+}
+.Md3f7G_toBottom svg { opacity: 0; }
+
+div[role="button"]:has(> .YDXeBa_hoverContent) {
+  color: #392921;
+  padding: 18px 24px;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 5px 7px 12px rgba(0, 0, 0, .45);
+  transform: rotate(-.18deg);
+}
+.YDXeBa_hoverContent,
+.YDXeBa_hoverTitle,
+.YDXeBa_hoverTime,
+.YDXeBa_hoverStatus {
+  color: #392921;
+  text-shadow: 0 1px rgba(255, 255, 255, .16);
+}
+.wSkVaW_scrollBody::-webkit-scrollbar-thumb,
+.Md3f7G_scroll::-webkit-scrollbar-thumb,
+.uV2eYG_scroll::-webkit-scrollbar-thumb,
+.ydkMvW_body::-webkit-scrollbar-thumb,
+.qDHVXG_listArea::-webkit-scrollbar-thumb,
+.qDHVXG_treeBody::-webkit-scrollbar-thumb {
+  border-radius: 0;
+}
+
+/* ========================================================================== */
+/* v10 — pickups are the interface                                            */
+/*                                                                            */
+/* A tiny original glyph over an Isaac pickup reads as two competing icons.   */
+/* v10 removes that badge system, trims transparent sprite padding, and lets   */
+/* recognizable pickups become structural parts of each content object.       */
+/* ========================================================================== */
+
+/* One readable pickup per icon button; no bottom-right mini glyphs. */
+.hHd-Xa_toggle > svg,
+.qDHVXG_searchButton > svg,
+button[aria-label="视图选项"] > svg,
+button[aria-label="添加工作区"] > svg,
+.uV2eYG_add > svg {
+  display: none !important;
+}
+.hHd-Xa_toggle::before,
+.qDHVXG_searchButton::before,
+button[aria-label="视图选项"]::before,
+button[aria-label="添加工作区"]::before,
+.uV2eYG_add::before {
+  inset: -1px;
+  background-size: contain;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .86));
+}
+.hHd-Xa_toggle:hover::before,
+.qDHVXG_searchButton:hover::before,
+button[aria-label="视图选项"]:hover::before,
+button[aria-label="添加工作区"]:hover::before,
+.uV2eYG_add:hover::before {
+  transform: translateY(-2px) scale(1.08);
+}
+
+/* The Peeper is tall and was touching the clipped edge of the workspace
+ * header. Keep the button hit target unchanged while fitting the sprite. */
+.qDHVXG_searchButton::before {
+  inset: 4px;
+}
+.qDHVXG_searchButton:hover::before {
+  transform: translateY(-1px) scale(1.05);
+}
+
+/* Larger lane pickups establish message identity before the frame is read. */
+.Md3f7G_flowItem[data-chat-flow-kind="user"]::before,
+.Md3f7G_flowItem[data-chat-flow-kind="tool-call"]::before,
+.Md3f7G_flowItem[data-chat-flow-kind="context"]::before,
+.Md3f7G_flowItem[data-chat-flow-kind="assistant-step"]:not(:has(.QWLzlG_root, .o3BgMG_root, .CY-8Ka_root))::before {
+  left: -45px;
+  width: 34px;
+  height: 34px;
+}
+.Md3f7G_flowItem[data-chat-flow-kind="user"]::before {
+  display: none;
+}
+.Md3f7G_flowItem[data-chat-flow-kind="tool-call"]::before,
+.Md3f7G_flowItem[data-chat-flow-kind="context"]::before,
+.Md3f7G_flowItem[data-chat-flow-kind="assistant-step"]:has(.iWrAna_row)::before {
+  display: none;
+}
+
+/* Long conversations place the composer over the bottom of the message rail.
+ * Anything hung outside a flow item therefore collides with the composer.
+ * Keep Isaac objects inside their own rows instead of on that rail. */
+.Md3f7G_flowItem::before {
+  display: none !important;
+}
+
+/* Dad's Note pins the actual user paper. */
+.gdEzaW_bubble {
+  position: relative;
+}
+.gdEzaW_bubble::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: -12px;
+  right: 20px;
+  width: 34px;
+  height: 34px;
+  background: url("__flow_user__") center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .68));
+  transform: rotate(5deg);
+  pointer-events: none;
+}
+
+/* Cain's Eye is the thinking marker, not a generic sparkle glyph. */
+.QWLzlG_root[data-variant="think"] {
+  min-height: 30px;
+}
+.QWLzlG_root[data-variant="think"] .QWLzlG_row,
+.QWLzlG_root[data-variant="think"] .QWLzlG_leading {
+  min-height: 30px;
+  align-items: center;
+}
+.QWLzlG_root[data-variant="think"] .QWLzlG_leading {
+  width: 26px;
+  min-width: 26px;
+  flex: 0 0 26px;
+  margin-right: 6px;
+  justify-content: center;
+  overflow: visible;
+}
+.QWLzlG_root[data-variant="think"] .QWLzlG_leading > span:first-child {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  margin: 0;
+  background-size: contain;
+  filter: drop-shadow(0 3px 2px #000);
+}
+
+/* A generic tool is an item-room pickup: Bag of Crafting on an altar, held
+ * by real basement stones. */
+.o3BgMG_root {
+  min-height: 44px;
+  padding-left: 0;
+}
+.o3BgMG_root .o3BgMG_row {
+  min-height: 44px;
+  padding-left: 50px;
+  align-items: center;
+}
+.o3BgMG_root::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: 6px;
+  top: 2px;
+  width: 38px;
+  height: 40px;
+  transform: none;
+  background-image: url("__flow_tool__"), url("__official_altar__");
+  background-position: center 0, center bottom;
+  background-repeat: no-repeat;
+  background-size: 28px 30px, 38px 26px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .76));
+  pointer-events: none;
+}
+
+/* Read gets an unmistakable blue Book of Virtues. Book of Secrets looked
+ * exactly like a browser's missing-image placeholder at UI scale. */
+.o3BgMG_root[data-tool="read"]::before {
+  background-image: url("__flow_read__");
+  background-position: center;
+  background-size: 31px 37px;
+}
+
+/* Skill loading is a ladder/progression cue. File reads above keep the
+ * Book of Secrets on an altar, so the question-mark cover cannot be mistaken
+ * for a duplicated browser placeholder. */
+.iWrAna_row {
+  min-height: 42px;
+  padding-left: 40px;
+}
+.iWrAna_row::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 9px;
+  top: 50%;
+  width: 28px;
+  height: 32px;
+  transform: translateY(-50%);
+  background: url("__collapse__") center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .78));
+  pointer-events: none;
+}
+
+/* The map scrap carries a full-size Blue Map pickup. */
+.pC0e7a_root {
+  min-height: 42px;
+  padding-left: 48px;
+}
+.pC0e7a_root::before {
+  left: 10px;
+  width: 31px;
+  height: 32px;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .55));
+}
+
+/* Crawlspace calls deserve a readable trapdoor silhouette. */
+.CY-8Ka_root[data-variant="bash"] {
+  min-height: 54px;
+  padding-left: 58px;
+}
+.CY-8Ka_root[data-variant="bash"]::before {
+  left: 5px;
+  width: 48px;
+  height: 48px;
+}
+
+/* ========================================================================== */
+/* v11 — one native pickup-banner language                                    */
+/*                                                                            */
+/* Tool rows are short status notices, not separate rooms. The game already   */
+/* has a purpose-built visual for this: Effect_024_Streak, used behind pickup  */
+/* names and subtitles. Bash, ordinary tools, reads, skills, and context now   */
+/* share that native banner; the small pickup alone identifies the subtype.    */
+/* ========================================================================== */
+
+.o3BgMG_root,
+.iWrAna_row,
+.CY-8Ka_root[data-variant="bash"],
+.pC0e7a_root {
+  position: relative;
+  min-height: 48px;
+  color: #f1ece5;
+  background: url("__official_streak__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  clip-path: none;
+  box-shadow: none;
+  text-shadow: 0 2px 1px #000, 0 0 4px rgba(0, 0, 0, .9);
+  image-rendering: pixelated;
+}
+
+.o3BgMG_root:hover,
+.iWrAna_row:hover,
+.CY-8Ka_root[data-variant="bash"]:hover,
+.pC0e7a_root:hover {
+  filter: brightness(1.08);
+}
+
+/* Remove the invented rocks, altar, cyan crawlspace frame, and paper scrap. */
+.o3BgMG_root::after { content: none; display: none; }
+.o3BgMG_root {
+  min-height: 48px;
+  padding-left: 0;
+}
+.o3BgMG_root .o3BgMG_row {
+  min-height: 48px;
+  padding-left: 48px;
+  padding-right: 18px;
+  align-items: center;
+}
+.o3BgMG_root::before {
+  left: 10px;
+  top: 50%;
+  width: 30px;
+  height: 32px;
+  transform: translateY(-50%);
+  background-image: url("__flow_tool__");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: drop-shadow(0 3px 2px #000);
+}
+.o3BgMG_root[data-tool="read"]::before {
+  width: 29px;
+  height: 34px;
+  background-image: url("__flow_read__");
+  background-position: center;
+  background-size: contain;
+}
+.o3BgMG_root .o3BgMG_leading > span:first-child {
+  display: none;
+}
+.o3BgMG_title,
+.CY-8Ka_root[data-variant="bash"] .CY-8Ka_title {
+  color: #fffaf2;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  font-weight: 700;
+}
+.o3BgMG_summary,
+.CY-8Ka_root[data-variant="bash"] .CY-8Ka_summary {
+  color: #d4cbc1;
+}
+
+.CY-8Ka_root[data-variant="bash"] {
+  min-height: 48px;
+  padding-left: 48px;
+  padding-right: 18px;
+  color: #f1ece5;
+}
+.CY-8Ka_root[data-variant="bash"]::before {
+  left: 10px;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translateY(-50%);
+  background: url("__command__") center / contain no-repeat;
+  filter: drop-shadow(0 3px 2px #000);
+}
+.CY-8Ka_root[data-variant="bash"] .CY-8Ka_leading svg {
+  visibility: hidden;
+}
+
+.iWrAna_row {
+  min-height: 46px;
+  padding-left: 46px;
+  padding-right: 18px;
+}
+.iWrAna_row::before {
+  left: 10px;
+  width: 28px;
+  height: 30px;
+}
+
+.pC0e7a_root {
+  min-height: 46px;
+  padding: 10px 18px 10px 46px;
+  color: #eee8e0;
+}
+.pC0e7a_root::before {
+  left: 10px;
+  width: 28px;
+  height: 30px;
+  filter: drop-shadow(0 3px 2px #000);
+}
+.pC0e7a_root [class*="_title_"],
+.pC0e7a_root .pC0e7a_source,
+.pC0e7a_root .pC0e7a_sep {
+  color: #f5eee5;
+  text-shadow: 0 2px 1px #000;
+}
+
+/* A sent prompt must remain a reading surface. The stock 525px cap made long
+ * prompts taller than the viewport, placing their beginning behind the header
+ * and their ending behind the composer. Keep Dad's Note, but use the rail. */
+.gdEzaW_userStack {
+  width: 100%;
+  max-width: 100%;
+}
+.gdEzaW_bubble {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 18px 22px;
+  color: #211713;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  background-color: #dcc9bd;
+  text-shadow: none;
+}
+.gdEzaW_bubble [class*="_text_"] {
+  color: #211713 !important;
+}
+.gdEzaW_bubble a,
+.gdEzaW_bubble code {
+  color: #681f18;
+}
+.gdEzaW_userRow {
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 180px;
+}
+.gdEzaW_bubble::before {
+  top: -13px;
+  right: 16px;
+  width: 30px;
+  height: 30px;
+}
+
+/* ========================================================================== */
+/* v12 — code blocks are Isaac notes, not stock black developer panels        */
+/*                                                                            */
+/* The stock component paints three independent dark layers (block, sticky    */
+/* banner, and pre). Flatten all three onto the game's paper note so the       */
+/* language label, copy action, plain code, and Shiki code read as one object. */
+/* ========================================================================== */
+
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block {
+  --shiki-background: transparent;
+  --shiki-foreground: #2d211b;
+  --shiki-token-comment: #6b7280;
+  --shiki-token-constant: #6d28d9;
+  --shiki-token-function: #1d4ed8;
+  --shiki-token-keyword: #be123c;
+  --shiki-token-punctuation: #4b5563;
+  --shiki-token-string: #047857;
+  --shiki-token-string-expression: #059669;
+  overflow: hidden;
+  color: #2d211b;
+  background: transparent url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(4px 7px 3px rgba(16, 8, 6, .42));
+  clip-path: none;
+}
+
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block > [class*="_bannerWrap_"] {
+  padding: 9px 18px 0;
+  color: #4a3026;
+  background: transparent;
+  border-radius: 0;
+}
+
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block [class*="_banner_"] {
+  padding: 6px 5px 7px;
+  color: #4a3026;
+  background: transparent;
+  border-bottom: 2px solid rgba(105, 60, 43, .48);
+  border-radius: 0;
+  font-family: "Fusion Pixel Isaac", ui-monospace, monospace;
+  text-shadow: 0 1px rgba(255, 255, 255, .2);
+}
+
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block [class*="_infostring_"],
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block [class*="_copyButton_"] {
+  color: #4a3026;
+}
+
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block [class*="_copyButton_"]:hover {
+  color: #7c241e;
+  background: rgba(112, 57, 40, .09);
+}
+
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block pre,
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block pre.shiki {
+  margin: 0;
+  padding: 13px 22px 20px;
+  color: #2d211b;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  text-shadow: 0 1px rgba(255, 255, 255, .16);
+}
+
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block pre > code {
+  color: inherit;
+  background: transparent;
+}
+
+/* ========================================================================== */
+/* v13 — expanded tool calls keep the pickup row and unfold a readable note   */
+/*                                                                            */
+/* A tool root grows when Read/Write/other details open.  The old 50% icon     */
+/* anchor and root-sized streak therefore slid the pickup into the middle of   */
+/* the payload and stretched the banner over hundreds of pixels.  Attach both */
+/* to the fixed 48px disclosure row, then give every payload one paper surface.*/
+/* ========================================================================== */
+
+body[data-dsh-isaac] .o3BgMG_root {
+  min-width: 0;
+  background: none;
+  filter: none;
+  text-shadow: none;
+  image-rendering: auto;
+}
+
+body[data-dsh-isaac] .o3BgMG_root:hover {
+  filter: none;
+}
+
+body[data-dsh-isaac] .o3BgMG_root .o3BgMG_row {
+  box-sizing: border-box;
+  min-width: 0;
+  background: url("__official_streak__") center / 100% 100% no-repeat;
+  text-shadow: 0 2px 1px #000, 0 0 4px rgba(0, 0, 0, .9);
+  image-rendering: pixelated;
+}
+
+body[data-dsh-isaac] .o3BgMG_root .o3BgMG_row:hover {
+  filter: brightness(1.08);
+}
+
+body[data-dsh-isaac] .o3BgMG_root::before {
+  top: 24px;
+  transform: translateY(-50%);
+}
+
+body[data-dsh-isaac] .o3BgMG_root:is([data-tool="write"], [data-tool="edit"])::before {
+  width: 29px;
+  height: 32px;
+  background-image: url("__flow_write__");
+  background-position: center;
+  background-size: contain;
+}
+
+body[data-dsh-isaac] .o3BgMG_row > .o3BgMG_title,
+body[data-dsh-isaac] .o3BgMG_row > .o3BgMG_sep {
+  flex: 0 0 auto;
+}
+
+body[data-dsh-isaac] .o3BgMG_fileLink,
+body[data-dsh-isaac] .o3BgMG_summary,
+body[data-dsh-isaac] .CY-8Ka_summary,
+body[data-dsh-isaac] .QWLzlG_summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-dsh-isaac] .o3BgMG_bodyWrap {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px 10px;
+  color: #2d211b;
+  background: transparent;
+  text-shadow: none;
+  image-rendering: auto;
+}
+
+body[data-dsh-isaac] :is(.o3BgMG_diffBody, .o3BgMG_readBody, .o3BgMG_ioCard) {
+  --shiki-background: transparent;
+  --shiki-foreground: #2d211b;
+  --shiki-token-comment: #6b7280;
+  --shiki-token-constant: #6d28d9;
+  --shiki-token-function: #1d4ed8;
+  --shiki-token-keyword: #be123c;
+  --shiki-token-punctuation: #4b5563;
+  --shiki-token-string: #047857;
+  --shiki-token-string-expression: #059669;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: #2d211b;
+  background: transparent url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(4px 6px 3px rgba(16, 8, 6, .38));
+}
+
+body[data-dsh-isaac] :is(.o3BgMG_diffBody, .o3BgMG_readBody, .o3BgMG_ioCard) button {
+  text-shadow: none;
+}
+
+/* Write/Edit diffs use ink colors chosen for paper rather than neon-on-black. */
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_body_"] {
+  color: #2d211b;
+  background: transparent;
+  scrollbar-color: rgba(103, 65, 48, .62) transparent;
+}
+
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_path_"] {
+  overflow: hidden;
+  color: #3b2921;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_del_"] {
+  color: #8f2e2b;
+}
+
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_add_"] {
+  color: #2f6741;
+}
+
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_expand_"],
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_footer_"],
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_copyButton_"] {
+  color: #695044;
+  background: transparent;
+}
+
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_expand_"]:hover,
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_copyButton_"]:hover {
+  color: #7c241e;
+  background: rgba(112, 57, 40, .09);
+}
+
+/* Read previews share the same note and the light Shiki palette. */
+body[data-dsh-isaac] .o3BgMG_readBody {
+  overflow: hidden;
+}
+
+body[data-dsh-isaac] .o3BgMG_readBody [class*="_banner_"] {
+  min-width: 0;
+  margin-inline: 14px;
+  color: #4a3026;
+  background: transparent;
+  border-bottom: 2px solid rgba(105, 60, 43, .48);
+}
+
+body[data-dsh-isaac] .o3BgMG_readBody [class*="_label_"] {
+  min-width: 0;
+  overflow: hidden;
+  color: #3b2921;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-dsh-isaac] .o3BgMG_readBody [class*="_action_"] {
+  flex: 0 0 auto;
+  color: #695044;
+}
+
+body[data-dsh-isaac] .o3BgMG_readBody [class*="_body_"] {
+  color: #2d211b;
+  background: transparent;
+  scrollbar-color: rgba(103, 65, 48, .62) transparent;
+}
+
+body[data-dsh-isaac] .o3BgMG_readBody [class*="_gutter_"] {
+  color: #927a69;
+}
+
+body[data-dsh-isaac] .o3BgMG_readBody [class*="_copyButton_"] {
+  color: #4a3026;
+  background: transparent;
+}
+
+/* Generic IN/OUT payloads can be taller than their viewport; retain their    */
+/* native scroll, but put both halves on a single bounded note. */
+body[data-dsh-isaac] .o3BgMG_ioCard {
+  overflow: hidden;
+}
+
+body[data-dsh-isaac] .o3BgMG_ioSection {
+  min-width: 0;
+  color: #2d211b;
+  background: transparent;
+  scrollbar-color: rgba(103, 65, 48, .62) transparent;
+}
+
+body[data-dsh-isaac] .o3BgMG_ioLabel {
+  color: #8f2e2b;
+  font-weight: 700;
+}
+
+body[data-dsh-isaac] .o3BgMG_ioText {
+  min-width: 0;
+  color: #392920;
+  overflow-wrap: anywhere;
+}
+
+body[data-dsh-isaac] .o3BgMG_ioDivider {
+  background: rgba(105, 60, 43, .38);
+}
+
+body[data-dsh-isaac] .o3BgMG_inspectButton {
+  color: #3f2b23;
+  background: #cbb49d;
+  border: 1px solid rgba(100, 63, 46, .62);
+  border-radius: 0;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .2), 0 2px 3px rgba(0, 0, 0, .24);
+  clip-path: polygon(3px 0, 100% 1px, calc(100% - 2px) 100%, 0 calc(100% - 2px));
+}
+
+body[data-dsh-isaac] .o3BgMG_inspectButton:hover {
+  color: #6c201b;
+  background: #dac5ad;
+}
+
+/* Long reasoning should remain a readable trace, not become a page-length    */
+/* transparent wall that disappears behind the fixed composer. */
+body[data-dsh-isaac] .QWLzlG_root[data-variant="think"] .QWLzlG_thinkBody {
+  box-sizing: border-box;
+  max-height: min(30vh, 300px);
+  padding-right: 18px;
+  color: #d8cec4;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: linear-gradient(90deg, rgba(86, 28, 23, .18), transparent 78%);
+  scrollbar-color: rgba(151, 64, 49, .62) transparent;
+}
+
+/* Prose may contain unbroken paths and URLs; code keeps its own horizontal    */
+/* scrolling, while normal reading surfaces must never escape their lane. */
+body[data-dsh-isaac] :is(.Sxvs8a_root, .gdEzaW_bubble) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================================================== */
+/* v14 — workbench popovers and responsive finish                             */
+/*                                                                            */
+/* Composer menus belong to the current run, so they may share the dungeon    */
+/* vocabulary.  The settings and plugin-management surfaces remain untouched. */
+/* Every long label either wraps inside a bounded row or ellipsizes explicitly.*/
+/* ========================================================================== */
+
+/* The empty-room composition should retain visible floor detail at the wide
+ * edges.  Conversation pages keep the darker treatment used behind prose. */
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .isaacStage {
+  filter: saturate(.98) contrast(1.04) brightness(1.07);
+}
+
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .isaacStage::before {
+  background:
+    radial-gradient(ellipse at calc(50% + 140px) 48%, transparent 0 36%, rgba(0, 0, 0, .12) 72%, rgba(0, 0, 0, .34) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, .28), transparent 21%, transparent 81%, rgba(0, 0, 0, .27)),
+    linear-gradient(180deg, rgba(0, 0, 0, .12), transparent 22%, transparent 75%, rgba(0, 0, 0, .34));
+}
+
+body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .isaacStage::after {
+  background:
+    radial-gradient(circle at calc(50% - 380px) 49%, rgba(255, 112, 40, .38), transparent 12%),
+    radial-gradient(circle at calc(50% + 660px) 49%, rgba(255, 112, 40, .35), transparent 12%);
+  opacity: .6;
+}
+
+/* Core hover styles otherwise repaint this torn note as a rounded grey pill. */
+body[data-dsh-isaac] .hHd-Xa_newSession,
+body[data-dsh-isaac] .hHd-Xa_newSession:hover,
+body[data-dsh-isaac] .hHd-Xa_newSession:focus-visible {
+  color: #2f211c;
+  background: url("__official_paper__") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+}
+
+body[data-dsh-isaac] :is(.hHd-Xa_newSession, .pXSMma_workspace, .cubgiG_seat, .Sh0Q9G_trigger, ._7KE1Ra_trigger):focus-visible {
+  outline: 2px solid #c18a48;
+  outline-offset: 2px;
+}
+
+/* Shared wall frame for workspace, agent-mode and permission pickers. */
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"],
+body[data-dsh-isaac] div[role="menu"]:has(button[data-isaac-mode]),
+body[data-dsh-isaac] div[role="menu"]:has(button[data-isaac-access]) {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  color: #e9ded1;
+  background:
+    linear-gradient(rgba(25, 15, 13, .9), rgba(13, 10, 10, .97)),
+    url("__wall_panel__") center / 360px auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #684735, inset 0 0 0 7px #110a09, 0 15px 30px rgba(0, 0, 0, .62);
+  clip-path: polygon(8px 0, calc(100% - 6px) 0, 100% 8px, calc(100% - 3px) 100%, 7px 100%, 0 calc(100% - 8px));
+}
+
+body[data-dsh-isaac] div[role="menu"]:has(button[data-isaac-mode]) {
+  width: min(430px, calc(100vw - 24px));
+  min-width: 0;
+  max-height: min(46vh, 440px);
+  overflow: hidden;
+}
+
+body[data-dsh-isaac] div[role="menu"]:has(button[data-isaac-mode]) > [class*="_viewport_"] {
+  max-height: min(46vh, 440px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #76513c rgba(12, 8, 7, .58);
+}
+
+body[data-dsh-isaac] button[data-isaac-mode] .cubgiG_item {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+body[data-dsh-isaac] button[data-isaac-mode] .cubgiG_itemName,
+body[data-dsh-isaac] button[data-isaac-mode] .cubgiG_itemDesc {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Workspace menu: folder pickups, a torn footer seam, and bounded names. */
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] {
+  min-width: 218px;
+  padding: 5px 0;
+}
+
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] button[role="menuitem"] {
+  min-width: 0;
+  color: #e6d9ca;
+  border-radius: 0;
+}
+
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] button[role="menuitem"]:hover,
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] button[role="menuitem"][class*="_selected_"] {
+  color: #fff0d6;
+  background: linear-gradient(90deg, rgba(111, 53, 34, .72), rgba(66, 31, 24, .16));
+  box-shadow: inset 4px 0 #c3813e;
+}
+
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] [class*="_itemIcon_"] {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  background: url("__workspace__") center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 1px #000);
+}
+
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] [class*="_footer_"] [class*="_itemIcon_"] {
+  background-image: url("__add_workspace__");
+}
+
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] [class*="_itemIcon_"] svg {
+  visibility: hidden;
+}
+
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] [class*="_itemLabel_"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-dsh-isaac]:has(.pXSMma_workspace[aria-expanded="true"]) div[role="menu"] [class*="_footer_"] {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(162, 101, 61, .4);
+}
+
+/* Slash-command suggestions were the last large system-grey rectangle on the
+ * hero.  Names stay crisp; verbose descriptions truncate instead of escaping. */
+body[data-dsh-isaac] ._3e4SsG_menu {
+  box-sizing: border-box;
+  width: min(500px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  color: #e9ded1;
+  background:
+    linear-gradient(rgba(27, 17, 14, .93), rgba(14, 11, 11, .98)),
+    url("__wall_panel__") center / 420px auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #684735, inset 0 0 0 7px #110a09, 0 17px 32px rgba(0, 0, 0, .64);
+  clip-path: polygon(8px 0, calc(100% - 6px) 0, 100% 8px, calc(100% - 3px) 100%, 7px 100%, 0 calc(100% - 8px));
+}
+
+body[data-dsh-isaac] ._3e4SsG_groupTitle {
+  color: #d6ad70;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+  letter-spacing: .08em;
+  border-bottom: 1px solid rgba(164, 99, 59, .36);
+}
+
+body[data-dsh-isaac] ._3e4SsG_item {
+  display: grid;
+  grid-template-columns: minmax(76px, auto) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  min-width: 0;
+  color: #e5d8ca;
+  border-radius: 0;
+}
+
+body[data-dsh-isaac] ._3e4SsG_item:hover,
+body[data-dsh-isaac] ._3e4SsG_item._3e4SsG_active {
+  color: #fff0d6;
+  background: linear-gradient(90deg, rgba(118, 56, 35, .76), rgba(73, 35, 26, .2));
+  box-shadow: inset 4px 0 #c3813e;
+}
+
+body[data-dsh-isaac] ._3e4SsG_itemName {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  color: #f3dfc2;
+  font-family: "Fusion Pixel Isaac", ui-monospace, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-dsh-isaac] ._3e4SsG_itemDescription {
+  min-width: 0;
+  color: #bba99c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Model/reasoning menus are composer controls too.  Keep them compact enough
+ * to avoid covering the textarea while matching the adjacent permission menu. */
+body[data-dsh-isaac] ._7KE1Ra_menu {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  color: #e9ded1;
+  background:
+    linear-gradient(rgba(27, 17, 14, .94), rgba(14, 11, 11, .98)),
+    url("__wall_panel__") center / 300px auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #684735, inset 0 0 0 7px #110a09, 0 15px 30px rgba(0, 0, 0, .62);
+  clip-path: polygon(8px 0, calc(100% - 6px) 0, 100% 8px, calc(100% - 3px) 100%, 7px 100%, 0 calc(100% - 8px));
+}
+
+body[data-dsh-isaac] :is(._7KE1Ra_cell, ._7KE1Ra_option) {
+  min-width: 0;
+  color: #e7dacd;
+  border-radius: 0;
+}
+
+body[data-dsh-isaac] :is(._7KE1Ra_cell, ._7KE1Ra_option):hover,
+body[data-dsh-isaac] ._7KE1Ra_option._7KE1Ra_selected {
+  color: #fff0d6;
+  background: linear-gradient(90deg, rgba(112, 53, 34, .72), rgba(67, 31, 24, .16));
+  box-shadow: inset 4px 0 #c3813e;
+}
+
+body[data-dsh-isaac] :is(._7KE1Ra_cellLabel, ._7KE1Ra_groupTitle) {
+  color: #d6ad70;
+  font-family: "Fusion Pixel Isaac", system-ui, sans-serif;
+}
+
+body[data-dsh-isaac] :is(._7KE1Ra_cellValue, ._7KE1Ra_modelName, ._7KE1Ra_optionCopy) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  body[data-dsh-isaac] div[role="menu"]:has(button[data-isaac-mode]) {
+    max-height: min(44vh, 380px);
+  }
+
+  body[data-dsh-isaac] div[role="menu"]:has(button[data-isaac-mode]) > [class*="_viewport_"] {
+    max-height: min(44vh, 380px);
+  }
+
+  body[data-dsh-isaac] button[data-isaac-mode] .cubgiG_item {
+    padding-right: 9px;
+  }
+
+  body[data-dsh-isaac] ._3e4SsG_item {
+    grid-template-columns: minmax(68px, 88px) minmax(0, 1fr);
+    column-gap: 8px;
+  }
+}
+
+/* ========================================================================== */
+/* v15 — opaque paper reading wells                                           */
+/*                                                                            */
+/* The source sprite deliberately has transparent torn margins.  When text    */
+/* starts inside those margins, the moving room and neighbouring HUD ink show */
+/* through it.  Keep the authentic outline, but lay a smaller warm paper well */
+/* underneath the guaranteed text area and move copy away from the torn edge. */
+/* ========================================================================== */
+
+body[data-dsh-isaac] :is(
+  .gdEzaW_bubble,
+  .Sxvs8a_root blockquote,
+  .Md3f7G_column .md-code-block,
+  .Sxvs8a_root .md-code-block,
+  .o3BgMG_diffBody,
+  .o3BgMG_readBody,
+  .o3BgMG_ioCard
+) {
+  background-color: transparent;
+  background-image:
+    url("__official_paper__"),
+    linear-gradient(180deg, #eadde1 0%, #e7d7dc 100%);
+  background-position: center, center;
+  background-size: 100% 100%, calc(100% - 28px) calc(100% - 24px);
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* Dad's Note is wide enough to keep a generous safe text gutter. */
+body[data-dsh-isaac] .gdEzaW_bubble {
+  padding: 20px 30px;
+}
+
+body[data-dsh-isaac] .Sxvs8a_root blockquote {
+  padding: 20px 32px;
+}
+
+/* Code-note controls used to sit directly on the transparent left/right
+ * fringe.  Keep language, copy, and code inside the opaque centre. */
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block > [class*="_bannerWrap_"] {
+  padding: 10px 26px 0;
+}
+
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block pre,
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block pre.shiki {
+  padding: 14px 30px 22px;
+}
+
+/* Tool previews get the same safe gutter without changing their native
+ * scrolling behavior. */
+body[data-dsh-isaac] .o3BgMG_readBody [class*="_banner_"] {
+  margin-inline: 22px;
+}
+
+body[data-dsh-isaac] .o3BgMG_readBody [class*="_body_"],
+body[data-dsh-isaac] .o3BgMG_diffBody [class*="_body_"] {
+  box-sizing: border-box;
+  width: auto;
+  margin-inline: 18px;
+}
+
+body[data-dsh-isaac] .o3BgMG_ioSection {
+  padding-inline: 22px;
+}
+
+body[data-dsh-isaac] .o3BgMG_ioDivider {
+  margin-inline: 18px;
+}
+
+@media (max-width: 720px) {
+  body[data-dsh-isaac] :is(
+    .gdEzaW_bubble,
+    .Sxvs8a_root blockquote,
+    .Md3f7G_column .md-code-block,
+    .Sxvs8a_root .md-code-block,
+    .o3BgMG_diffBody,
+    .o3BgMG_readBody,
+    .o3BgMG_ioCard
+  ) {
+    background-size: 100% 100%, calc(100% - 22px) calc(100% - 20px);
+  }
+
+  body[data-dsh-isaac] .gdEzaW_bubble {
+    padding-inline: 24px;
+  }
+}
+
+/* ========================================================================== */
+/* v16 — remaining Cordis/context paper wells                                 */
+/*                                                                            */
+/* Cordis result cards and expanded context payloads use their own components */
+/* instead of the generic code/tool-detail classes covered above.  Give both  */
+/* the same opaque reading centre while preserving the torn paper silhouette. */
+/* ========================================================================== */
+
+body[data-dsh-isaac] .cvtE3a_output,
+body[data-dsh-isaac] .pC0e7a_body {
+  box-sizing: border-box;
+  color: #2d211c;
+  background-color: transparent;
+  background-image:
+    url("__official_paper__"),
+    linear-gradient(180deg, #eadde1 0%, #e7d7dc 100%);
+  background-position: center, center;
+  background-size: 100% 100%, calc(100% - 28px) calc(100% - 24px);
+  background-repeat: no-repeat, no-repeat;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  clip-path: none;
+  box-shadow: 3px 5px 8px rgba(0, 0, 0, .22);
+  text-shadow: none;
+}
+
+/* Standalone Cordis output is still a scrollable/preformatted result, but its
+ * copy now stays clear of the transparent torn edge. */
+body[data-dsh-isaac] .cvtE3a_output {
+  min-height: 52px;
+  padding: 17px 30px;
+  color: #2d211c;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The expanded context payload contains a pre plus optional definition-list
+ * metadata.  Remove their inherited terminal slab so the paper reads as one
+ * continuous surface. */
+body[data-dsh-isaac] .pC0e7a_body {
+  padding: 18px 30px 20px;
+}
+
+body[data-dsh-isaac] .pC0e7a_body .NM4-hq_text {
+  margin: 0;
+  padding: 0;
+  color: #2d211c;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+body[data-dsh-isaac] .pC0e7a_body :is(
+  .NM4-hq_fields,
+  .NM4-hq_field,
+  .NM4-hq_fieldKey,
+  .NM4-hq_fieldValue
+) {
+  color: #4b382e;
+  text-shadow: none;
+}
+
+@media (max-width: 720px) {
+  body[data-dsh-isaac] .cvtE3a_output,
+  body[data-dsh-isaac] .pC0e7a_body {
+    background-size: 100% 100%, calc(100% - 22px) calc(100% - 20px);
+  }
+
+  body[data-dsh-isaac] .cvtE3a_output,
+  body[data-dsh-isaac] .pC0e7a_body {
+    padding-inline: 24px;
+  }
+}
+
+/* ========================================================================== */
+/* v17 — light-mode/readability fixes from user feedback                      */
+/* ========================================================================== */
+
+/* The sidebar logo row should blend into the basement material instead of
+ * floating as a separate light/dark panel. */
+body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_logoRow {
+  background: transparent;
+  border-bottom-color: rgba(122, 76, 52, .22);
+}
+
+/* Work-area surfaces that stay dark in the Isaac theme must keep light,
+ * readable text even when DSH itself is in light mode.  Elements that draw
+ * their own paper/frame background keep their dark ink and are not forced.
+ * Overriding the alias tokens on these scopes makes stock descendants use
+ * light text without touching the settings page. */
+body[data-dsh-isaac]:not([data-ds-dark-theme]) :is(
+  .Sxvs8a_root,
+  .o3BgMG_root,
+  .QWLzlG_root,
+  .CY-8Ka_root,
+  .pC0e7a_root,
+  .iWrAna_row,
+  .wSkVaW_header,
+  .wSkVaW_crumb,
+  .wSkVaW_tab,
+  .uV2eYG_root,
+  .uV2eYG_input,
+  .ydkMvW_body
+) {
+  --dsw-alias-label-primary: #f5f0ea;
+  --dsw-alias-label-secondary: #c9c2ba;
+  --dsw-alias-label-tertiary: #a89f96;
+  --dsw-alias-markdown-inline-code: #f5f0ea;
+  color: #f5f0ea !important;
+}
+
+body[data-dsh-isaac]:not([data-ds-dark-theme]) .Sxvs8a_root h1,
+body[data-dsh-isaac]:not([data-ds-dark-theme]) .Sxvs8a_root h2,
+body[data-dsh-isaac]:not([data-ds-dark-theme]) .Sxvs8a_root h3 {
+  color: #dcc49d;
+  text-shadow: 0 2px 1px #000;
+}
+
+body[data-dsh-isaac]:not([data-ds-dark-theme]) .Sxvs8a_root a {
+  color: #cfa665;
+}
+
+/* Comments and secondary code ink must stay readable on the light paper.
+ * The token palette above already moved away from brown; this is a safety
+ * net for any component that still emits its own comment color. */
+body[data-dsh-isaac] :is(.Md3f7G_column, .Sxvs8a_root) .md-code-block,
+body[data-dsh-isaac] :is(.o3BgMG_diffBody, .o3BgMG_readBody, .o3BgMG_ioCard) {
+  --shiki-token-comment: #6b7280;
+}
+
+/* v17b — lower-left settings button + sidebar footer light-mode fixes.
+ * This styles the trigger button only; the settings panel/page is untouched. */
+body[data-dsh-isaac] .VOzbGW_trigger {
+  color: #f0e8dc;
+  background: radial-gradient(circle at 48% 42%, #55372a, #241713 72%);
+  border: 1px solid #100806;
+  outline: 1px solid rgba(139, 89, 62, .72);
+  outline-offset: -2px;
+  border-radius: 4px;
+  box-shadow: inset 0 1px rgba(255, 229, 195, .1), 0 2px 4px rgba(0, 0, 0, .36);
+}
+
+body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_footArea,
+body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_settingsArea,
+body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_footerActions {
+  background: transparent !important;
+}

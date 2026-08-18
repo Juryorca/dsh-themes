@@ -1,0 +1,6 @@
+{
+  "id": "isaac-basement",
+  "name": "Isaac Basement",
+  "cssFile": "theme.css",
+  "domFile": "dom.js"
+}
