@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-Collection of custom DSH Web themes, packaged as standard DSH skin bundles.
+Collection of custom DSH Web themes, packaged in the mainstream DSH skin package format.
 
 ## Structure
 
@@ -16,7 +16,7 @@ themes/
     lib/client.js
 ```
 
-Each theme is a standard DSH skin package:
+Each theme is a mainstream DSH skin package:
 
 - `package.json` declares `dsh.bundle` and `dsh.client`
 - `cordis.patch.yml` inserts the skin loader row
@@ -37,7 +37,7 @@ each theme directory.
 
 ## Install
 
-Install a theme with the standard DSH command:
+Install a theme with the DSH command:
 
 ```bash
 dsh plugin --profile web add -w /path/to/dsh-themes/themes/isaac-basement

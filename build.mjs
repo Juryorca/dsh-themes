@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build standard DSH skin packages from simple theme sources.
+// Build mainstream DSH skin packages from simple theme sources.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 

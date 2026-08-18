@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-为 DeepSeek Harness Web UI 收集的自定义主题，打包为标准 DSH 皮肤包。
+为 DeepSeek Harness Web UI 收集的自定义主题，打包为主流 DSH 皮肤包格式。
 
 ## 结构
 
@@ -16,7 +16,7 @@ themes/
     lib/client.js
 ```
 
-每个主题都是标准 DSH 皮肤包：
+每个主题都是主流 DSH 皮肤包：
 
 - `package.json` 声明 `dsh.bundle` 和 `dsh.client`
 - `cordis.patch.yml` 插入皮肤加载行
@@ -35,7 +35,7 @@ node build.mjs
 
 ## 安装
 
-使用标准 DSH 命令安装主题：
+使用 DSH 命令安装主题：
 
 ```bash
 dsh plugin --profile web add -w /path/to/dsh-themes/themes/isaac-basement
