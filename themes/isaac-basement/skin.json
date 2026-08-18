@@ -1,0 +1,14 @@
+{
+  "id": "isaac-basement",
+  "name": "isaac-basement",
+  "nameEn": "isaac-basement",
+  "author": "Juryorca",
+  "description": "DSH theme: isaac-basement",
+  "package": "dsh-theme-isaac-basement",
+  "wiring": {
+    "id": "ui-theme-isaac-basement",
+    "bundleWired": false
+  },
+  "bodyAttr": "data-dsh-isaac-basement",
+  "order": 1
+}

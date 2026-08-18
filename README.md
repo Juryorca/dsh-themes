@@ -2,35 +2,48 @@
 
 English | [中文](README.zh.md)
 
-Collection of custom themes for DeepSeek Harness Web UI, designed for
-`dsh-custom-theme-import`.
+Collection of custom DSH Web themes, packaged as standard DSH skin bundles.
 
 ## Structure
 
 ```text
 themes/
   <theme-id>/
-    theme.json
-    theme.css
-    dom.js
+    package.json
+    cordis.patch.yml
+    skin.json
+    lib/index.js
+    lib/client.js
 ```
 
-Each theme directory is a path-based theme project:
+Each theme is a standard DSH skin package:
 
-- `theme.json` declares `cssFile` / `domFile`
-- `theme.css` is the stylesheet
-- `dom.js` is optional DOM behavior
+- `package.json` declares `dsh.bundle` and `dsh.client`
+- `cordis.patch.yml` inserts the skin loader row
+- `skin.json` carries skin metadata
+- `lib/client.js` is the browser bundle
 
-## Use
+## Build
 
-1. Install `dsh-custom-theme-import`.
-2. In **Settings → My Themes → Add theme**, add a local path:
+Run from this repository root:
 
-```text
-/path/to/dsh-themes/themes/isaac-basement
+```bash
+node build.mjs
 ```
 
-or import this repository via GitHub link in the plugin.
+This generates `package.json`, `cordis.patch.yml`, `skin.json`, and
+`lib/client.js` from the simple source files (`theme.css` + `dom.js`) kept in
+each theme directory.
+
+## Install
+
+Install a theme with the standard DSH command:
+
+```bash
+dsh plugin --profile web add -w /path/to/dsh-themes/themes/isaac-basement
+```
+
+Or import this repository in `dsh-custom-theme-import`.
 
 ## Themes
 
