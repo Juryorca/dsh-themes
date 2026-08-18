@@ -1,6 +1,8 @@
 # DSH Themes
 
-Collection of my custom themes for DeepSeek Harness Web UI, designed for
+English | [中文](README.zh.md)
+
+Collection of custom themes for DeepSeek Harness Web UI, designed for
 `dsh-custom-theme-import`.
 
 ## Structure
@@ -22,7 +24,7 @@ Each theme directory is a path-based theme project:
 ## Use
 
 1. Install `dsh-custom-theme-import`.
-2. In **我的主题** → **添加主题**, add a local path:
+2. In **Settings → My Themes → Add theme**, add a local path:
 
 ```text
 /path/to/dsh-themes/themes/isaac-basement
