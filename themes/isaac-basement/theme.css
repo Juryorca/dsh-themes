@@ -225,18 +225,18 @@ body[data-dsh-isaac] .wSkVaW_root[data-phase="hero"] {
 .qDHVXG_searchInput:focus { border-color: #8c624d; }
 .qDHVXG_searchInput::placeholder { color: #807973; }
 
-.YDXeBa_sessionRow {
+[data-slot="sidebar.workspaces"] [role="treeitem"] {
   color: #d4d0ca;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 6px;
 }
-.YDXeBa_sessionRow:hover {
+[data-slot="sidebar.workspaces"] [role="treeitem"]:hover {
   color: #f0ede8;
   background: rgba(83, 72, 66, .34);
   border-color: rgba(130, 95, 75, .3);
 }
-.YDXeBa_sessionRow.YDXeBa_selected {
+[data-slot="sidebar.workspaces"] [role="treeitem"][aria-selected="true"] {
   color: #f7f2eb;
   background:
     radial-gradient(circle at 7% 55%, rgba(178, 56, 39, .34), transparent 18%),
@@ -250,7 +250,7 @@ body[data-dsh-isaac] .wSkVaW_root[data-phase="hero"] {
   letter-spacing: .025em;
   text-shadow: 0 1px #000;
 }
-.YDXeBa_folder {
+[data-slot="sidebar.workspaces"] [role="treeitem"][aria-expanded] {
   width: 22px;
   height: 22px;
   flex: 0 0 22px;
@@ -258,8 +258,8 @@ body[data-dsh-isaac] .wSkVaW_root[data-phase="hero"] {
   image-rendering: pixelated;
   filter: saturate(.82) drop-shadow(0 2px 1px rgba(0, 0, 0, .72));
 }
-.YDXeBa_folder > svg { visibility: hidden; }
-.YDXeBa_folderActive {
+[data-slot="sidebar.workspaces"] [role="treeitem"][aria-expanded] > svg { visibility: hidden; }
+[data-slot="sidebar.workspaces"] [role="treeitem"][aria-expanded="true"] {
   filter: saturate(1.12) brightness(1.18) drop-shadow(0 0 4px rgba(215, 133, 76, .42));
 }
 .hHd-Xa_footArea {
@@ -619,7 +619,7 @@ body[data-dsh-isaac] .wSkVaW_root[data-phase="hero"] {
 button[aria-label="视图选项"],
 button[aria-label="添加工作区"],
 .uV2eYG_add,
-.VOzbGW_trigger,
+[data-slot="sidebar.settings"],
 .pXSMma_workspace {
   position: relative;
 }
@@ -702,7 +702,7 @@ button[aria-label="添加工作区"] > svg,
   pointer-events: none;
 }
 
-.VOzbGW_trigger::before {
+[data-slot="sidebar.settings"]::before {
   content: "";
   position: absolute;
   left: 9px;
@@ -714,7 +714,7 @@ button[aria-label="添加工作区"] > svg,
   image-rendering: pixelated;
   pointer-events: none;
 }
-.VOzbGW_trigger [data-slot="settings.trigger"] > svg { visibility: hidden; }
+[data-slot="sidebar.settings"] [data-slot="settings.trigger"] > svg { visibility: hidden; }
 
 .pXSMma_workspace::before {
   content: "";
@@ -911,11 +911,11 @@ button[data-isaac-access="full"] > span[class*="_itemIcon_"] { background-image:
   clip-path: polygon(5px 0, calc(100% - 9px) 0, 100% 5px, calc(100% - 3px) 100%, 7px 100%, 0 calc(100% - 6px));
   box-shadow: inset 0 0 0 2px #41342e, inset 0 0 12px #000;
 }
-.YDXeBa_sessionRow {
+[data-slot="sidebar.workspaces"] [role="treeitem"] {
   border-radius: 0;
   clip-path: polygon(4px 0, calc(100% - 3px) 0, 100% 5px, calc(100% - 4px) 100%, 0 100%);
 }
-.YDXeBa_sessionRow.YDXeBa_selected {
+[data-slot="sidebar.workspaces"] [role="treeitem"][aria-selected="true"] {
   border-color: transparent;
   background:
     radial-gradient(ellipse at 9% 50%, rgba(193, 58, 39, .62), transparent 24%),
@@ -2597,7 +2597,7 @@ body[data-dsh-isaac] :is(.o3BgMG_diffBody, .o3BgMG_readBody, .o3BgMG_ioCard) {
 
 /* v17b — lower-left settings button + sidebar footer light-mode fixes.
  * This styles the trigger button only; the settings panel/page is untouched. */
-body[data-dsh-isaac] .VOzbGW_trigger {
+body[data-dsh-isaac] [data-slot="sidebar.settings"] {
   color: #f0e8dc;
   background: radial-gradient(circle at 48% 42%, #55372a, #241713 72%);
   border: 1px solid #100806;
