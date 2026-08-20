@@ -609,26 +609,20 @@ body[data-dsh-isaac] .wSkVaW_root[data-phase="hero"] {
   box-shadow: 0 4px 16px rgba(0, 0, 0, .32);
 }
 .wSkVaW_heroGlow { opacity: .24; }
-.wSkVaW_heroGlow ellipse { fill: #87372a; fill-opacity: .12; }
-
-/* ---------------- Pixel item replacements without changing geometry ---------------- */
+.wSkVaW_heroGlow ellipse { fill: #87372a; fill-opacity: .12; }/* ---------------- Pixel item replacements without changing geometry ---------------- */
 [data-isaac-icon="toggle"],
-[data-isaac-icon="search"],
-button[aria-label="视图选项"],
-button[aria-label="添加工作区"],
 [data-isaac-icon="add"],
-[data-isaac-icon="settings"],
 [data-isaac-icon="workspace"] {
-  position: relative;
-}
 
+  position: relative;
+
+}
 /* Composite icon language: the Isaac pickup is always the main silhouette;
- * the original DSH glyph remains as a small, fixed function badge. */
+ * the original DSH glyph remains as a small,
+fixed function badge. */
 [data-isaac-icon="toggle"],
-[data-isaac-icon="search"],
-button[aria-label="视图选项"],
-button[aria-label="添加工作区"],
 [data-isaac-icon="add"] {
+
   overflow: visible;
   color: #f0e8dc;
   background: radial-gradient(circle at 48% 42%, #55372a, #241713 72%);
@@ -637,12 +631,11 @@ button[aria-label="添加工作区"],
   outline-offset: -2px;
   border-radius: 4px;
   box-shadow: inset 0 1px rgba(255, 229, 195, .1), 0 2px 4px rgba(0, 0, 0, .36);
+
 }
 [data-isaac-icon="toggle"]::before,
-[data-isaac-icon="search"]::before,
-button[aria-label="视图选项"]::before,
-button[aria-label="添加工作区"]::before,
 [data-isaac-icon="add"]::before {
+
   content: "";
   position: absolute;
   inset: 1px;
@@ -656,32 +649,22 @@ button[aria-label="添加工作区"]::before,
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .8));
   transform: none;
   transition: transform 130ms cubic-bezier(.2, .9, .3, 1.35), filter 100ms ease;
-}
-[data-isaac-icon="toggle"]::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAXBAMAAAAb72npAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAASUExURf///wgAAMNzS5dLM28rH////4lKQpoAAAABdFJOUwBA5thmAAAAAWJLR0QAiAUdSAAAAAd0SU1FB+oIDw4QGTcvXkgAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMDgtMTRUMTM6MzU6MDQrMDA6MDCPGqLdAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTA4LTE0VDEzOjM1OjA0KzAwOjAw/kcaYQAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0wOC0xNVQxNDoxNjoyNSswMDowMC1AonwAAAAQY2FOdgAAACAAAAAgAAAABwAAAATX9PbzAAAAQUlEQVQI12NgEGQAAUYBIBYUADEFgSKCSiBhRiFFAQZBZUEQEDJEZzorKRliiiIxwSYYDqQJJmAThB0FkP2G8DEAkQQRgi04QuoAAAAASUVORK5CYII="); }
-[data-isaac-icon="search"]::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAWBAMAAADtIdsqAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAYUExURf///wgAAKSkpNHR0f///3BwcFcXF3kgIEuU+N8AAAABdFJOUwBA5thmAAAAAWJLR0QAiAUdSAAAAAd0SU1FB+oIDw4QGTcvXkgAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMDgtMTRUMTM6MzU6MDQrMDA6MDCPGqLdAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTA4LTE0VDEzOjM1OjA0KzAwOjAw/kcaYQAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0wOC0xNVQxNDoxNjoyNSswMDowMC1AonwAAAAQY2FOdgAAACAAAAAgAAAACAAAAAUio1G0AAAAdUlEQVQI1y3OORaAIAwE0HCDDLjU4vMALhdwuQiNvZXXdyKhyWcgeRGRAIgd1irEdYEyiNtJEem6sBIYmx1pUOENSDMxGizJQHMQIQ6EdbU558kmomVVQwHKj7fcPwK6t6J/fA8O1LpQ5wm/Px71RT3yJwkMPgEKDuAWepbGAAAAAElFTkSuQmCC"); }
-button[aria-label="视图选项"]::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAAATBAMAAACNYFu4AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAASUExURf///wgAAMvLy1NTU4eHh////3r8tK8AAAABdFJOUwBA5thmAAAAAWJLR0QAiAUdSAAAAAd0SU1FB+oIDw0zGPzHp+YAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMDgtMTRUMTI6MTA6MDMrMDA6MDApbjdTAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTA4LTE0VDEyOjEwOjAzKzAwOjAwWDOP7wAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0wOC0xNVQxMzo1MToyNCswMDowMKRBx2sAAAAQY2FOdgAAACAAAAAgAAAABgAAAAjjIpNoAAAAgklEQVQI102P6w3EMAiDkw1qpBsgTjJASRdo1Akqsf8qRx46nX99IAwmBBdwhC0MLYwg0y6gTNImQ0pn6fcxJ1C63ckZTcmrLq65tfxwcPyYZbrDzVHMXr06xyKYWWNJkyt8iPc5DfC+6GQxvroOR3nNNK+oUDefOxuE6ZcZf8/EhV9aBBU3suc0KwAAAABJRU5ErkJggg=="); }
-button[aria-label="添加工作区"]::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAWCAMAAAD3n0w0AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAzUExURf///wgAAL6SbN6/qIFfTMebdXNURXZTQKZ2VcaadWVJOGpMOsicdsWZcolgR9e3nf///8Od0EMAAAABdFJOUwBA5thmAAAAAWJLR0QAiAUdSAAAAAd0SU1FB+oIDw4QGTcvXkgAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMDgtMTRUMTI6MDU6MzArMDA6MDCxrj6pAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTA4LTE0VDEyOjA1OjMwKzAwOjAwwPOGFQAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0wOC0xNVQxNDoxNjoyNSswMDowMC1AonwAAAAQY2FOdgAAACAAAAAgAAAABgAAAAWdk+/VAAAAeUlEQVQY02XRWxaAIAgEUEejJivb/26DTg8FvuSKeMSU/oBGSg7g9M5zKblTQPM82canZhoyA0uPIqJK0KEx+emLyoylImtfSlV6BFm1ofxNgW3jvpsOp1nLgcrhntv6x9uqBGvtNBvm0xqrjJNUDGYYzDRa/JlHvVxviwO/qxF4iQAAAABJRU5ErkJggg=="); }
-[data-isaac-icon="add"]::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAASBAMAAABP1yhnAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAbUExURQAAAAgAAKenp7Jwbv/Pk4eHh2NjY3+n7////xH8drsAAAABdFJOUwBA5thmAAAAAWJLR0QIht6VegAAAAd0SU1FB+oIDw4QGTcvXkgAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMDgtMTRUMTM6MzU6MDQrMDA6MDCPGqLdAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTA4LTE0VDEzOjM1OjA0KzAwOjAw/kcaYQAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0wOC0xNVQxNDoxNjoyNSswMDowMC1AonwAAAAQY2FOdgAAACAAAAAgAAAACAAAAAhcEi0JAAAAXUlEQVQI12MQhAIBBiSWorGLsVBoIIhl4uIslJYIYjm6iEDF3F1KoGLmgsVQMWcXE6iYCUKvCUyvsTFUTBVoQRBYTAkEwGJgVpogA4NgKBiAWGlgAGJBAQMDI4wFAFUsGrw6wwd+AAAAAElFTkSuQmCC"); }
 
-[data-isaac-icon="toggle"]:hover::before,
-[data-isaac-icon="search"]:hover::before,
-button[aria-label="视图选项"]:hover::before,
-button[aria-label="添加工作区"]:hover::before,
+}
+
+[data-isaac-icon="toggle"]::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAXBAMAAAAb72npAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAASUExURf///wgAAMNzS5dLM28rH////4lKQpoAAAABdFJOUwBA5thmAAAAAWJLR0QAiAUdSAAAAAd0SU1FB+oIDw4QGTcvXkgAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMDgtMTRUMTM6MzU6MDQrMDA6MDCPGqLdAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTA4LTE0VDEzOjM1OjA0KzAwOjAw/kcaYQAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0wOC0xNVQxNDoxNjoyNSswMDowMC1AonwAAAAQY2FOdgAAACAAAAAgAAAABwAAAATX9PbzAAAAQUlEQVQI12NgEGQAAUYBIBYUADEFgSKCSiBhRiFFAQZBZUEQEDJEZzorKRliiiIxwSYYDqQJJmAThB0FkP2G8DEAkQQRgi04QuoAAAAASUVORK5CYII="); }
+[data-isaac-icon="add"]::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAASBAMAAABP1yhnAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAbUExURQAAAAgAAKenp7Jwbv/Pk4eHh2NjY3+n7////xH8drsAAAABdFJOUwBA5thmAAAAAWJLR0QIht6VegAAAAd0SU1FB+oIDw4QGTcvXkgAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMDgtMTRUMTM6MzU6MDQrMDA6MDCPGqLdAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTA4LTE0VDEzOjM1OjA0KzAwOjAw/kcaYQAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0wOC0xNVQxNDoxNjoyNSswMDowMC1AonwAAAAQY2FOdgAAACAAAAAgAAAACAAAAAhcEi0JAAAAXUlEQVQI12MQhAIBBiSWorGLsVBoIIhl4uIslJYIYjm6iEDF3F1KoGLmgsVQMWcXE6iYCUKvCUyvsTFUTBVoQRBYTAkEwGJgVpogA4NgKBiAWGlgAGJBAQMDI4wFAFUsGrw6wwd+AAAAAElFTkSuQmCC"); }[data-isaac-icon="toggle"]:hover::before,
 [data-isaac-icon="add"]:hover::before,
 [data-isaac-icon="toggle"]:focus-visible::before,
-[data-isaac-icon="search"]:focus-visible::before,
-button[aria-label="视图选项"]:focus-visible::before,
-button[aria-label="添加工作区"]:focus-visible::before,
 [data-isaac-icon="add"]:focus-visible::before {
+
   transform: translateY(-2px) scale(1.12);
   filter: brightness(1.22) drop-shadow(0 3px 2px rgba(0, 0, 0, .8));
-}
 
+}
 [data-isaac-icon="toggle"] > svg,
-[data-isaac-icon="search"] > svg,
-button[aria-label="视图选项"] > svg,
-button[aria-label="添加工作区"] > svg,
 [data-isaac-icon="add"] > svg {
+
   position: absolute;
   z-index: 3;
   right: -2px;
@@ -698,21 +681,11 @@ button[aria-label="添加工作区"] > svg,
   visibility: visible;
   opacity: 1;
   pointer-events: none;
+
 }
 
-[data-isaac-icon="settings"]::before {
-  content: "";
-  position: absolute;
-  left: 9px;
-  top: 50%;
-  width: 24px;
-  height: 24px;
-  transform: translateY(-50%);
-  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYBAMAAAASWSDLAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAVUExURf///wgAADMzM+cAAJsAAGsAAP///4xJhlQAAAABdFJOUwBA5thmAAAAAWJLR0QAiAUdSAAAAAd0SU1FB+oIDw4QGTcvXkgAAAAldEVYdGRhdGU6Y3JlYXRlADIwMjYtMDgtMTRUMTM6MzU6MDQrMDA6MDCPGqLdAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDI2LTA4LTE0VDEzOjM1OjA0KzAwOjAw/kcaYQAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyNi0wOC0xNVQxNDoxNjoyNSswMDowMC1AonwAAAAQY2FOdgAAACAAAAAgAAAABQAAAAJEVwCmAAAAVUlEQVQY02MQFBRkYBQEAQEGBjwcISVBYWNjE5fQQEE8HKAGJRUQC6QHNweowcVJCSxMgAPUoKQoSIAj4gLUAHKHAF6OaCiIYgRrw80BUgwQ2wXxcAACoBpNtAtXNgAAAABJRU5ErkJggg==") center / contain no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-[data-isaac-icon="settings"] [data-slot="settings.trigger"] > svg { visibility: hidden; }
+
+
 
 [data-isaac-icon="workspace"]::before {
   content: "";
@@ -1451,49 +1424,39 @@ div[role="button"]:has(> .YDXeBa_hoverContent) {
 .qDHVXG_listArea::-webkit-scrollbar-thumb,
 .qDHVXG_treeBody::-webkit-scrollbar-thumb {
   border-radius: 0;
-}
-
-/* ========================================================================== */
+}/* ========================================================================== */
 /* v10 — pickups are the interface                                            */
 /*                                                                            */
 /* A tiny original glyph over an Isaac pickup reads as two competing icons.   */
-/* v10 removes that badge system, trims transparent sprite padding, and lets   */
+/* v10 removes that badge system,
+trims transparent sprite padding,
+and lets   */
 /* recognizable pickups become structural parts of each content object.       */
 /* ========================================================================== */
 
 /* One readable pickup per icon button; no bottom-right mini glyphs. */
 [data-isaac-icon="toggle"] > svg,
-[data-isaac-icon="search"] > svg,
-button[aria-label="视图选项"] > svg,
-button[aria-label="添加工作区"] > svg,
 [data-isaac-icon="add"] > svg {
+
   display: none !important;
+
 }
 [data-isaac-icon="toggle"]::before,
-[data-isaac-icon="search"]::before,
-button[aria-label="视图选项"]::before,
-button[aria-label="添加工作区"]::before,
 [data-isaac-icon="add"]::before {
+
   inset: -1px;
   background-size: contain;
   filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .86));
+
 }
 [data-isaac-icon="toggle"]:hover::before,
-[data-isaac-icon="search"]:hover::before,
-button[aria-label="视图选项"]:hover::before,
-button[aria-label="添加工作区"]:hover::before,
 [data-isaac-icon="add"]:hover::before {
+
   transform: translateY(-2px) scale(1.08);
+
 }
 
-/* The Peeper is tall and was touching the clipped edge of the workspace
- * header. Keep the button hit target unchanged while fitting the sprite. */
-[data-isaac-icon="search"]::before {
-  inset: 4px;
-}
-[data-isaac-icon="search"]:hover::before {
-  transform: translateY(-1px) scale(1.05);
-}
+
 
 /* Larger lane pickups establish message identity before the frame is read. */
 .Md3f7G_flowItem[data-chat-flow-kind="user"]::before,
@@ -2595,15 +2558,7 @@ body[data-dsh-isaac] :is(.o3BgMG_diffBody, .o3BgMG_readBody, .o3BgMG_ioCard) {
 
 /* v17b — lower-left settings button + sidebar footer light-mode fixes.
  * This styles the trigger button only; the settings panel/page is untouched. */
-body[data-dsh-isaac] [data-isaac-icon="settings"] {
-  color: #f0e8dc;
-  background: radial-gradient(circle at 48% 42%, #55372a, #241713 72%);
-  border: 1px solid #100806;
-  outline: 1px solid rgba(139, 89, 62, .72);
-  outline-offset: -2px;
-  border-radius: 4px;
-  box-shadow: inset 0 1px rgba(255, 229, 195, .1), 0 2px 4px rgba(0, 0, 0, .36);
-}
+
 
 body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_footArea,
 body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_settingsArea,

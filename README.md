@@ -45,6 +45,21 @@ dsh plugin --profile web add -w /path/to/dsh-themes/themes/isaac-basement
 
 Or import this repository in `dsh-custom-theme-import`.
 
+## Why some icons use the DSH originals
+
+Some icons are intentionally left as DSH's original icons instead of custom
+Isaac sprites:
+
+- Settings section icons (General, My Themes, etc.)
+- The workspace search button
+- The two workspace header buttons (view options / add workspace)
+
+DSH's UI class names are hashed and change between updates. Replacing those
+icons through hashed selectors was fragile and caused the settings nav icons
+to disappear until a repaint. For icons without a stable semantic selector
+(`data-slot`, `role`, `aria-label`), the theme now keeps the original DSH
+icon rather than risk breaking the UI.
+
 ## Themes
 
 - `isaac-basement` — Isaac Basement workspace theme.

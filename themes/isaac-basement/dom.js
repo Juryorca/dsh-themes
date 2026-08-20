@@ -49,9 +49,7 @@
     // depends on hashed class names. If a hash stops matching, the element is
     // not tagged and DSH's original icon remains visible.
     document.querySelectorAll('.hHd-Xa_toggle').forEach((el) => { el.dataset.isaacIcon = 'toggle' })
-    document.querySelectorAll('.qDHVXG_searchButton').forEach((el) => { el.dataset.isaacIcon = 'search' })
     document.querySelectorAll('.uV2eYG_add').forEach((el) => { el.dataset.isaacIcon = 'add' })
-    document.querySelectorAll('.VOzbGW_trigger').forEach((el) => { el.dataset.isaacIcon = 'settings' })
     document.querySelectorAll('.pXSMma_workspace').forEach((el) => { el.dataset.isaacIcon = 'workspace' })
     document.querySelectorAll(
       'button[aria-label*="Read Only"] .Sh0Q9G_triggerIcon, ' +
