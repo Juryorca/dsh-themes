@@ -2612,3 +2612,13 @@ body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_settingsArea,
 body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_footerActions {
   background: transparent !important;
 }
+
+/* Settings nav icons: keep DSH's own section glyphs visible even if a
+ * component/theme change tries to hide them. This only touches the settings
+ * panel's nav rail, not the settings content. */
+body[data-dsh-isaac] [data-slot="sidebar.settings"] nav svg {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: var(--dsw-alias-label-primary, currentColor) !important;
+}
