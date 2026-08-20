@@ -2625,3 +2625,15 @@ body[data-dsh-isaac] [data-slot="sidebar.settings"] nav svg {
   color: var(--dsw-alias-label-primary, currentColor) !important;
   fill: currentColor !important;
 }
+
+/* Fallback: the settings panel is a role=dialog; keep its nav glyphs visible
+ * even if the data-slot wrapper is not where the panel is mounted. */
+body[data-dsh-isaac] [role="dialog"] nav svg {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--dsw-alias-label-primary, currentColor) !important;
+  fill: currentColor !important;
+}
