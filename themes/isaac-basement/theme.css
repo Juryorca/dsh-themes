@@ -2620,5 +2620,8 @@ body[data-dsh-isaac] [data-slot="sidebar.settings"] nav svg {
   display: inline-block !important;
   visibility: visible !important;
   opacity: 1 !important;
+  width: 16px !important;
+  height: 16px !important;
   color: var(--dsw-alias-label-primary, currentColor) !important;
+  fill: currentColor !important;
 }
