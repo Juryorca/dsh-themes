@@ -136,8 +136,6 @@ body[data-dsh-isaac]:has(.wSkVaW_root[data-phase="hero"]) .isaacDoor { opacity: 
 }
 
 body[data-dsh-isaac] [id="root"] {
-  position: relative;
-  z-index: 1;
   background: transparent;
 }
 body[data-dsh-isaac] [data-slot="root"] > div:has([data-slot="conversation"]) {
@@ -2611,38 +2609,4 @@ body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_footArea,
 body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_settingsArea,
 body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_footerActions {
   background: transparent !important;
-}
-
-/* Settings nav icons: keep DSH's own section glyphs visible even if a
- * component/theme change tries to hide them. This only touches the settings
- * panel's nav rail, not the settings content. */
-body[data-dsh-isaac] [data-slot="sidebar.settings"] nav svg {
-  display: inline-block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  width: 16px !important;
-  height: 16px !important;
-  color: var(--dsw-alias-label-primary, currentColor) !important;
-  fill: currentColor !important;
-}
-
-/* Fallback: the settings panel is a role=dialog; keep its nav glyphs visible
- * even if the data-slot wrapper is not where the panel is mounted. */
-body[data-dsh-isaac] [role="dialog"] nav svg {
-  display: inline-block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  width: 16px !important;
-  height: 16px !important;
-  color: var(--dsw-alias-label-primary, currentColor) !important;
-  fill: currentColor !important;
-}
-
-/* Force the settings nav onto its own compositing layer so its SVG glyphs
- * repaint reliably (fixes icons that only reappear after opening DevTools). */
-body[data-dsh-isaac] [data-slot="sidebar.settings"] nav,
-body[data-dsh-isaac] [role="dialog"] nav {
-  transform: translateZ(0);
-  will-change: transform;
-  content-visibility: visible;
 }
