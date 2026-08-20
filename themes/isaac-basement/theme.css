@@ -2610,3 +2610,9 @@ body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_settingsArea,
 body[data-dsh-isaac]:not([data-ds-dark-theme]) .hHd-Xa_footerActions {
   background: transparent !important;
 }
+
+/* Diagnostic: disable the full-screen stage filter to test whether it
+ * breaks settings nav icon repainting. */
+body[data-dsh-isaac] .isaacStage {
+  filter: none !important;
+}
