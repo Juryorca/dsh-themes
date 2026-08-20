@@ -2637,3 +2637,12 @@ body[data-dsh-isaac] [role="dialog"] nav svg {
   color: var(--dsw-alias-label-primary, currentColor) !important;
   fill: currentColor !important;
 }
+
+/* Force the settings nav onto its own compositing layer so its SVG glyphs
+ * repaint reliably (fixes icons that only reappear after opening DevTools). */
+body[data-dsh-isaac] [data-slot="sidebar.settings"] nav,
+body[data-dsh-isaac] [role="dialog"] nav {
+  transform: translateZ(0);
+  will-change: transform;
+  content-visibility: visible;
+}
